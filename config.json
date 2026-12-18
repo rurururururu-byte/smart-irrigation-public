@@ -1,0 +1,5 @@
+{
+  "run_id": "T02-A", "version": "0.1", "zones": ["A","B","C"],
+  "start": 0.20, "stop": 0.28, "count": 3,
+  "step_min": 10, "max_min": 20, "flow_l_min": 2
+}

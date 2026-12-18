@@ -1,0 +1,49 @@
+# 智能农业环境监测与灌溉决策 · V0.1
+
+
+[历史看板](http://127.0.0.1:8055/) 展示帕尔马 77 天实测记录，[模拟回放](http://127.0.0.1:8055/demo.html) 用T02-A 合成数据验证分区灌溉。演示只操作本地 SQLite，未接入云账号或真实阀门。首次安装依赖需要联网，之后可离线运行。
+
+## 从项目根目录启动（macOS）
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pip check
+python fetch_parma.py
+python -m irrigation.replay
+python -m uvicorn irrigation.api:app --host 127.0.0.1 --port 8055
+```
+
+首页显示历史曲线。打开 [模拟回放](http://127.0.0.1:8055/demo.html)，切换 A、B、C。A 区 08:20 至 08:30 显示灌溉区间，B、C 区均为 0 L。按 Control+C 停服。
+
+服务运行时在项目根目录另开终端执行 `.venv/bin/python verify.py`。脚本重建演示快照三次并通过 HTTP 检查结果，末行应出现 PASS。请勿将生产数据存进 demo.sqlite。
+
+
+## 自动复验
+
+安装依赖后运行 `python -u audit05.py`。脚本会在临时目录重建双库，检查 21 组历史查询、非法参数、模拟阈值、回执与结算，并自动停止临时服务。
+
+[双库字段字典](evidence/data-dictionary.md) · [依赖许可](evidence/licenses.txt)
+
+| 接口 | 数据 |
+|---|---|
+| GET /api/history?zone=A&metric=soil | 历史土壤湿度，追加 day=2023-07-24 查询单日 |
+| GET /api/samples?zone=A&metric=moisture | 模拟含水率 |
+| GET /api/runs/T02-A/summary | 模拟命令、回执和用水量 |
+
+
+
+## 帕尔马历史库
+
+来源为 Belli 等的 [IoT-based Dataset of a Tomato Cultivation Under Different Irrigation Regimes，V2](https://doi.org/10.17632/35wh56287y.2)，CC BY 4.0。原始文件和说明保存在 data/parma。运行 `python3 fetch_parma.py` 校验并重建 parma_v2.sqlite，原始文件缺失时从官方整包下载。见[导入日志](evidence/parma.txt)。
+
+soil、environment、meter、indicators 保存原始指标，source_row 指向 CSV 行号。跳过 4 行重复表头，空值及 NULL 转为数据库空值。各表加后缀 _local 即对应查询视图，种植带 1/2/3 映射 A/B/C，环境与日指标共享。原时间戳为毫秒，本试验期间意大利当地时间为 UTC+2。
+
+```sql
+SELECT zone, local_time, humidity, temperature
+FROM soil_local WHERE zone='A' ORDER BY ts_generation LIMIT 10;
+```
+
+土壤湿度按原说明保留 %RH，不能直接套用模拟体积含水率阈值。水表 current_volume 保留原量级，C 区出现 3 次下降，未作差分结算。历史库独立于演示库，[首页](http://127.0.0.1:8055/) 默认展示历史数据，右上角进入模拟用例。点击日趋势圆点或选择日期查看原始采样。水表取每日末次读数，其余按日平均，单日曲线超过 20 分钟的间隔留空。
+

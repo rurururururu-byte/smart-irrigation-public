@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>帕尔马 · 农业监测看板</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f6f1;color:#193e36;font:15px/1.55 system-ui;margin:0}
+main{max-width:1120px;margin:auto;padding:30px 4%}header,nav,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{padding-bottom:18px;border-bottom:1px solid #d6dfd7;font-weight:650}a{color:#206857}h1{font-size:clamp(25px,4vw,36px);margin:24px 0 4px}p{margin:0;color:#536c65}nav{margin:24px 0 16px}
+button,input,select{font:inherit;border:1px solid #d5e0d8;background:white;color:inherit;border-radius:9px;padding:8px 13px;cursor:pointer}
+button[aria-pressed=true]{background:#145747;color:white;border-color:#145747}
+section{background:white;border:1px solid #e0e6df;border-radius:16px;padding:20px}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+#stats div{padding:14px 18px;background:#e4efe6;border-radius:12px;color:#45645a}
+strong{display:block;color:#164f40;font-size:25px;font-variant-numeric:tabular-nums}h2{font-size:19px;margin:0}
+#chart{height:335px}#warn{color:#98430f;margin-top:8px}footer{margin:16px 0;color:#61736b;font-size:13px}
+@media(max-width:680px){#stats{grid-template-columns:1fr 1fr}section{padding:12px}main{padding:16px 4%}button,input,select{padding:7px 9px}#chart{height:290px}}
+</style>
+<main><header><span>🌱　智慧农业监测</span><a href="demo.html">模拟灌溉回放 ↗</a></header>
+<h1>帕尔马番茄试验</h1><p>历史观测 · 2023 年 6 月 29 日至 9 月 13 日 · 意大利当地时间（UTC+2）</p>
+<nav><div id="zones"><button>A 区</button> <button>B 区</button> <button>C 区</button></div>
+<select id="metric" aria-label="监测指标"></select>
+<div><input id="day" type="date" aria-label="查看单日" min="2023-06-29" max="2023-09-13"> <button id="all">全部 77 天</button></div></nav>
+<div id="stats"></div><section><div class="row"><h2 id="heading"></h2><p id="scope"></p></div>
+<div id="chart"></div><p id="hint"></p><p id="warn" role="status"></p></section>
+<footer>数据来源　<a href="https://doi.org/10.17632/35wh56287y.2">Belli 等 · Mendeley Data V2</a>　CC BY 4.0　｜　种植带 1 / 2 / 3 对应 A / B / C 区</footer></main>
+<script src="echarts.min.js"></script><script src="history.js"></script></html>

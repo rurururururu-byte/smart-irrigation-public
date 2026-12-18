@@ -1,0 +1,26 @@
+indicators.csv SHA256 OK
+README.TXT SHA256 OK
+stuard_environmental_data.csv SHA256 OK
+stuard_soil_data.csv SHA256 OK
+stuard_water_meter_data.csv SHA256 OK
+soil skipped header 10864
+soil skipped header 21703
+soil duplicate_keys 0
+A 10966 2023-06-29T00:09:25.881+02:00 2023-09-13T23:59:05.445+02:00
+B 10862 2023-06-29T16:04:16.101+02:00 2023-09-13T23:53:36.750+02:00
+C 10838 2023-06-29T18:06:26.464+02:00 2023-09-13T23:55:12.206+02:00
+environment duplicate_keys 0
+shared 10964 2023-06-29T08:14:46.484+02:00 2023-09-13T23:51:25.121+02:00
+meter skipped header 10802
+meter skipped header 21709
+meter duplicate_keys 0
+A 10800 2023-06-29T00:19:22.714+02:00 2023-09-13T23:58:42.469+02:00
+B 10906 2023-06-29T00:00:13.150+02:00 2023-09-13T23:58:16.326+02:00
+C 10941 2023-06-29T00:02:16.577+02:00 2023-09-13T23:50:36.928+02:00
+indicators duplicate_keys 0
+shared 77 2023-06-29T00:00:00.000+02:00 2023-09-13T00:00:00.000+02:00
+meter zone, min, max, negative steps
+A 0.0 38280.0 0
+B 0.0 25028.0 0
+C 0.0 15094.0 3
+SQLite integrity OK
