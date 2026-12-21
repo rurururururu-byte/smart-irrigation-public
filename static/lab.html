@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>灌溉实验室</title>
+<style>
+body{margin:0 auto;padding:3% 5%;max-width:1080px;background:#f3f6ef;color:#183f35;font:16px/1.6 system-ui}a{color:#166455}nav,header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}section{background:white;border:1px solid #dae4dd;border-radius:18px;padding:20px;margin:18px 0}select,button{border:1px solid #bfd4ca;border-radius:9px;padding:9px;color:inherit;background:white;font:inherit}button{background:#145747;color:white;cursor:pointer}#plot{height:300px}input{width:100%;accent-color:#146955}p,small{color:#506b63}table{width:100%;text-align:right;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #e6eee8;white-space:nowrap}td:first-child,th:first-child{text-align:left}section{overflow:auto}#event{padding:14px;background:#e7f3e9;border-radius:10px}h1{margin-bottom:0}h2{font-size:19px;margin:0 0 10px}h3{margin:10px 0}#status{color:#97450e}
+</style>
+<header><a href="/">← 监测看板</a><a href="/compare.csv" download>下载全部对照结果 CSV ↓</a></header>
+<h1>灌溉实验室</h1><p>离线仿真 · 24 小时压缩演示 · 每 10 分钟一步。生长阶段每 8 小时切换，仅用于测试策略。</p>
+<nav><label>区域 <select id="zone"><option>A</option><option>B</option><option>C</option></select></label>
+<label>策略 <select id="policy"><option>固定</option><option>分区阶段</option></select></label>
+<label>A 区故障 <select id="fault"></select></label><button id="play" disabled>开始回放</button><button id="reset">重置</button></nav>
+<section><h2 id="title">读取实验数据…</h2><div id="plot"></div><input type="range" min="0" max="144" value="0" id="step" aria-label="模拟时间"><div id="event"></div><p id="status" role="status"></p></section>
+<section><h2>全周期对照 · 同区同场景</h2><table><thead><tr><th>策略</th><th>确认用水</th><th>次数</th><th>平均时长</th><th>缺水时长</th><th>未知</th></tr></thead><tbody id="stats"></tbody></table><p id="delta"></p><small>缺水按模型体积含水率低于 18% 计。未知事件不结算。教学水量模型独立于帕尔马实测数据，不下发真实设备指令。</small></section>
+<script src="echarts.min.js"></script><script>
+const el=id=>document.getElementById(id), chart=echarts.init(el('plot')), time=t=>[Math.floor(t/60),t%60].map(n=>String(n).padStart(2,'0')).join(':');
+let data,rows,timer;
+function stop(){clearInterval(timer);timer=null;el('play').textContent='开始回放'}
+function frame(){
+ const n=+el('step').value,r=rows[n];
+ el('event').textContent=[time(r.t),r.stage,'测值 '+(r.v===null?'缺测':(r.v*100).toFixed(2)+'%'),'连续低墒 '+r.count+' 次',r.locked?'锁定待查':r.active?'阀门开启':'阀门关闭',r.reason].join('　');
+ el('status').textContent=r.fault==='正常'?'':'注入事件 · '+r.fault;
+ chart.setOption({series:[{markLine:{symbol:'none',label:{show:false},data:[{xAxis:n}]}}]});
+}
+function show(){
+ stop();const z=el('zone').value,f=el('fault').value;
+ const pair=['固定','分区阶段'].map(p=>data.find(d=>d.id===[f,z,p].join('/')));
+ rows=pair[el('policy').selectedIndex].rows;
+ el('title').textContent=z+' 区 · 体积含水率 (%)';
+ chart.setOption({animation:false,tooltip:{trigger:'axis'},legend:{},color:['#176955','#df8d38'],grid:{left:38,right:26,bottom:38},xAxis:{type:'category',data:rows.map(r=>time(r.t))},yAxis:{type:'value',scale:true},series:['v','limit'].map((k,i)=>({type:'line',name:i?'启动阈值':'模拟测值',showSymbol:false,data:rows.map(r=>r[k]===null?null:+(r[k]*100).toFixed(2))}))},true);
+ el('stats').replaceChildren();
+ for(const d of pair){const tr=el('stats').insertRow();for(const v of [d.id.split('/')[2],d.litres+' L',d.events,d.mean_min===null?'—':d.mean_min.toFixed(1)+' 分',d.deficit_min+' 分',d.unknown])tr.insertCell().textContent=v}
+ const diff=pair[1].litres-pair[0].litres;
+ el('delta').textContent=f!=='正常'?'故障场景用于安全验证，不计算节水率。':diff===0?'两种策略的确认用水量相同。':'分区阶段策略比固定策略'+(diff>0?'多':'少')+'用 '+Math.abs(diff)+' L。';
+ frame()
+}
+fetch('/lab.json').then(r=>r.json()).then(d=>{
+ data=d;for(const f of new Set(d.map(x=>x.id.split('/')[0])))el('fault').add(new Option(f,f));
+ for(const id of ['zone','policy','fault'])el(id).onchange=show;
+ el('step').oninput=frame;el('reset').onclick=()=>{stop();el('step').value=0;frame()};
+ el('play').disabled=false;el('play').onclick=()=>{if(timer)return stop();if(+el('step').value===144)el('step').value=0;el('play').textContent='暂停';timer=setInterval(()=>{el('step').stepUp();frame();if(+el('step').value===144)stop()},300)};
+ show()
+}).catch(()=>el('title').textContent='请先运行 python -m irrigation.lab');
+window.onresize=()=>chart.resize();
+</script></html>
