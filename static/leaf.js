@@ -39,16 +39,29 @@ async function recognize(f,token){
   if(token!==sequence){image.close();return}
   ctx.drawImage(image,0,0,256,256);image.close();canvas.hidden=false;el('tip').hidden=true;
   const p=predict(ctx.getImageData(0,0,256,256).data);
-  el('result').textContent='最高评分 · '+model.labels[p.indexOf(Math.max(...p))];
-  p.forEach((v,i)=>{const bar=document.createElement('progress');bar.value=v;bar.max=1;bar.setAttribute('aria-label',model.labels[i]);el('scores').append(model.labels[i]+'　'+(v*100).toFixed(1)+'%',bar)});
+  const best=Math.max(...p);
+  el('result').textContent=(best<.65?'评分偏低，请复核 · ':'最高评分 · ')+model.labels[p.indexOf(best)];
+  p.map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v).slice(0,3).forEach(({v,i})=>{const bar=document.createElement('progress');bar.value=v;bar.max=1;bar.setAttribute('aria-label',model.labels[i]);el('scores').append(model.labels[i]+'　'+(v*100).toFixed(1)+'%',bar)});
  }catch{if(token===sequence)el('result').textContent='图片无法读取，请重新选择'}
 };
-fetch('/leaf-model.json').then(r=>r.json()).then(m=>{
- model=m;el('eval').textContent='留出测试 · '+m.test+' 张 · 准确率 '+(m.accuracy*100).toFixed(1)+'%';
- m.confusion.forEach((line,i)=>{const row=el('matrix').insertRow();row.insertCell().textContent=m.labels[i];line.forEach((v,j)=>{const cell=row.insertCell();cell.textContent=v;if(i===j)cell.className='good'})});
- Array.from({length:60},(_,i)=>String(i+1).padStart(2,'0')).forEach(id=>{
+function activate(m,multi){
+ model=m;reset();
+ el('multi').setAttribute('aria-pressed',String(multi));
+ el('single').setAttribute('aria-pressed',String(!multi));
+ el('scope').textContent=multi?'番茄、苹果、马铃薯、甜椒 · 11 种组合，显示评分前三项。最高分低于 65% 时提示复核。':'仅适用于番茄 · 健康、早疫病、晚疫病。';
+ el('matrix').replaceChildren();el('choices').replaceChildren();
+ el('eval').textContent='留出测试 · '+m.test+' 张 · '+(multi?'作物与状态联合':'番茄专项')+'准确率 '+(m.accuracy*100).toFixed(1)+'%';
+ m.confusion.forEach((line,i)=>{
+  const row=el('matrix').insertRow(),n=line.reduce((a,b)=>a+b,0);
+  for(const v of [m.labels[i],n,line[i],(100*line[i]/n).toFixed(1)+'%'])row.insertCell().textContent=v;
+ });
+ const files=multi?m.gallery:Array.from({length:60},(_,i)=>'sample-'+String(i+1).padStart(2,'0')+'.jpg');
+ const pages=Math.ceil(files.length/12);
+ el('total').textContent='共 '+files.length+' 张';
+ files.forEach((file,i)=>{
+  const id=String(i+1).padStart(2,'0');
   const b=document.createElement('button'),img=new Image();
-  img.dataset.src='/leaf-examples/sample-'+id+'.jpg';img.alt='';b.append(img,'示例 '+id);
+  img.dataset.src='/leaf-examples/'+file;img.alt='';b.append(img,'示例 '+id);
   b.onclick=async()=>{
    reset();const token=sequence;b.setAttribute('aria-pressed','true');
    try{
@@ -62,15 +75,27 @@ fetch('/leaf-model.json').then(r=>r.json()).then(m=>{
  });
  let page=0;
  function turn(n){
-  page=Math.min(4,Math.max(0,n));
+  page=Math.min(pages-1,Math.max(0,n));
   [...el('choices').children].forEach((b,i)=>{
    b.hidden=Math.floor(i/12)!==page;
    const img=b.firstChild;
    if(!b.hidden&&!img.hasAttribute('src'))img.src=img.dataset.src;
   });
-  el('page').textContent=(page+1)+' / 5';
-  el('prev').disabled=page===0;el('next').disabled=page===4;
+  el('page').textContent=(page+1)+' / '+pages;
+  el('prev').disabled=page===0;el('next').disabled=page===pages-1;
  }
  el('prev').onclick=()=>turn(page-1);el('next').onclick=()=>turn(page+1);turn(0);
  el('examples').disabled=false;el('file').disabled=false;reset()
-}).catch(()=>el('result').textContent='未能加载模型，请检查本机服务');
+}
+async function init(){
+ const tomato=await fetch('/leaf-model.json').then(r=>r.json());
+ try{
+  const all=await fetch('/crop-model.json').then(r=>r.json());
+  el('multi').onclick=()=>activate(all,true);
+  el('single').onclick=()=>activate(tomato,false);
+  activate(all,true);
+ }catch{
+  el('multi').disabled=true;activate(tomato,false);
+ }
+}
+init().catch(()=>el('result').textContent='未能加载模型，请检查本机服务');

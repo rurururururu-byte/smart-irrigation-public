@@ -90,3 +90,10 @@ python -m unittest -v test_lab test_training test_ewelink test_forecast
 重训使用 Python 3.9 和 requirements-ml.txt，执行 python -m irrigation.leaf /private/tmp/leaf06。首次下载需要网络，也可将相应 JPEG 按索引中的文件名放入缓存目录。若上游内容变化将停止校验。训练缩放到 256 像素，中心 192 像素提取颜色、通道差及相邻像素变化，共 234 维；标准化只拟合训练集，三类逻辑回归 C=0.05。离线测试执行 python -m unittest -v test_leaf test_forecast test_lab test_training test_ewelink。页内和 Python 在 60 张留出图上均正确 52 张；浏览器解码器和缩放算法可能导致其他图片分数不同。未评估跨设备泛化能力。
 
 叶片页可点击「选择示例图片」，使用60 张随机混排的编号留出图（每页 12 张）演示，与上传本地图片使用相同推理流程。随附 60 张 PlantVillage 原图（仅改名），来源与 CC BY-SA 3.0 许可见 static/leaf-examples/sources.txt。训练照片不随包分发。
+
+### 多作物识别增补
+/leaf.html 默认启用四作物联合模型，可切换原有番茄专项。默认图库共 125 张，均为留出样本，混合显示编号。选择图片后展示 11 个组合中得分最高的三项；最高分低于 65% 的复核提示属于界面启发式规则，不是校准后的置信区间。系统不能排除未知类别。
+
+数据来自上述 PlantVillage 彩色子集（CC BY-SA 3.0），图片只改名，索引、衍生模型沿用同一许可。原图链接见 static/leaf-examples/sources.txt。data/crop_sources.json 各列为缓存文件名、叶片分组、来源、Git blob 校验值、作物、状态、是否测试。仅采用成功下载且通过 SHA 校验的样本。选择规则为保留原番茄分组，新增类别按固定种子 606 打乱后每叶片取一张，每五张留出一张，个别资源下载不完整导致样本量不均。仅使用 496 张训练图拟合标准化与加权逻辑回归，C=0.05。125 张测试图中作物判对 105 张，作物与状态同时判对 95 张；小样本、受控背景下的结果不能替代田间验证。
+
+运行 python -m irrigation.crops /private/tmp/crops 重训（需安装 requirements-ml.txt，未缓存的照片需要联网）。离线运行 python -m unittest -v test_lab test_forecast test_training test_leaf test_crops test_ewelink 可复核分组、图库校验值和混淆矩阵。浏览器识别无需联网，上传图片不进入训练集。
