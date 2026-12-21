@@ -70,3 +70,14 @@ FROM soil_local WHERE zone='A' ORDER BY ts_generation LIMIT 10;
 
 ### 三策略复验
 运行实验室脚本生成 81 个分区场景。短脉冲沿用固定启动线，单次限时 10 分钟。CSV 中模型入水由每步阀门模拟状态计算，确认量只累计已确认结束的事件。期末与初始含水率之差乘以 500 L 得到储水变化，净消耗为入水减储水变化。当前外部损失固定，模型未描述深层渗漏，不能用单日入水降幅推断节水率。模型回放不控制硬件。
+
+### 提交06 墒情预测增补
+页面 /training.html 读取预计算的 /forecast.json。/forecast.csv 提供模型对照。仅重训时需另装依赖，复现环境为 macOS arm64、Python 3.9.6。旧命令 irrigation.train 保留单变量结果，不会更新新版页面。
+
+```sh
+python -m pip install -r requirements-ml.txt
+python -m irrigation.forecast
+python -m unittest -v test_lab test_training test_ewelink test_forecast
+```
+
+固定随机种子 6。随机森林 80 棵树，深度 4，叶节点至少 3 个样本；梯度提升 40 轮，深度 2，学习率 0.05，叶节点至少 3 个样本。以当地日期聚合非零有效湿度与土温，分别要求每天至少 100 条。仅使用前一天的均值。三次扩展窗口验证起始日分别为 8 月 3、10、17 日，每次 7 天。按验证期 MAE 选择模型，在 8 月 24 日前的全部可用样本上重训，之后 21 天逐日使用前日实测值，不滚动更新模型。该时段在旧版已用于评估，不是新的独立外部数据。
