@@ -1,0 +1,539 @@
+[
+  {
+    "zone": "A",
+    "samples": 55,
+    "slope": 0.5823063923829507,
+    "intercept": 10.983346741362205,
+    "threshold": 24.323110916860916,
+    "rows": [
+      {
+        "day": "2023-08-24",
+        "actual": 23.588181818181816,
+        "predicted": 26.85608242100642,
+        "previous": 27.25839160839161,
+        "alert": false,
+        "low": true
+      },
+      {
+        "day": "2023-08-25",
+        "actual": 28.133475177304966,
+        "predicted": 24.718895798780768,
+        "previous": 23.588181818181816,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-08-26",
+        "actual": 27.76424460431655,
+        "predicted": 27.365649177053953,
+        "previous": 28.133475177304966,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-08-27",
+        "actual": 25.134583333333335,
+        "predicted": 27.150643854139577,
+        "previous": 27.76424460431655,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-08-28",
+        "actual": 24.645874125874126,
+        "predicted": 25.61937528624418,
+        "previous": 25.134583333333335,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-08-29",
+        "actual": 30.116901408450705,
+        "predicted": 25.334796790724276,
+        "previous": 24.645874125874126,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-08-30",
+        "actual": 30.011159420289854,
+        "predicted": 28.52061095027014,
+        "previous": 30.116901408450705,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-08-31",
+        "actual": 28.063687943262412,
+        "predicted": 28.459036714620794,
+        "previous": 30.011159420289854,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-09-01",
+        "actual": 26.688794326241133,
+        "predicted": 27.325011624564247,
+        "previous": 28.063687943262412,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-09-02",
+        "actual": 25.545323741007195,
+        "predicted": 26.524402282526243,
+        "previous": 26.688794326241133,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-09-03",
+        "actual": 24.701888111888113,
+        "predicted": 25.858552051242643,
+        "previous": 25.545323741007195,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-09-04",
+        "actual": 24.146241134751772,
+        "predicted": 25.367414092843067,
+        "previous": 24.701888111888113,
+        "alert": false,
+        "low": true
+      },
+      {
+        "day": "2023-09-05",
+        "actual": 23.67557142857143,
+        "predicted": 25.043857306148315,
+        "previous": 24.146241134751772,
+        "alert": false,
+        "low": true
+      },
+      {
+        "day": "2023-09-06",
+        "actual": 23.268439716312056,
+        "predicted": 24.769783327538494,
+        "previous": 23.67557142857143,
+        "alert": false,
+        "low": true
+      },
+      {
+        "day": "2023-09-07",
+        "actual": 23.04958041958042,
+        "predicted": 24.532707928948046,
+        "previous": 23.268439716312056,
+        "alert": false,
+        "low": true
+      },
+      {
+        "day": "2023-09-08",
+        "actual": 22.82825174825175,
+        "predicted": 24.405264761428775,
+        "previous": 23.04958041958042,
+        "alert": false,
+        "low": true
+      },
+      {
+        "day": "2023-09-09",
+        "actual": 22.644055944055946,
+        "predicted": 24.276383661296467,
+        "previous": 22.82825174825175,
+        "alert": true,
+        "low": true
+      },
+      {
+        "day": "2023-09-10",
+        "actual": 22.505,
+        "predicted": 24.169125267063134,
+        "previous": 22.644055944055946,
+        "alert": true,
+        "low": true
+      },
+      {
+        "day": "2023-09-11",
+        "actual": 22.39431654676259,
+        "predicted": 24.08815210194051,
+        "previous": 22.505,
+        "alert": true,
+        "low": true
+      },
+      {
+        "day": "2023-09-12",
+        "actual": 22.779722222222222,
+        "predicted": 24.023700419589346,
+        "previous": 22.39431654676259,
+        "alert": true,
+        "low": true
+      },
+      {
+        "day": "2023-09-13",
+        "actual": 23.258214285714285,
+        "predicted": 24.248124608070157,
+        "previous": 22.779722222222222,
+        "alert": true,
+        "low": true
+      }
+    ],
+    "mae": 1.613605655082512,
+    "baseline": 1.2266959087609606
+  },
+  {
+    "zone": "B",
+    "samples": 54,
+    "slope": 0.9029439271085646,
+    "intercept": 2.47344359876492,
+    "threshold": 20.677017422139997,
+    "rows": [
+      {
+        "day": "2023-08-24",
+        "actual": 19.72513888888889,
+        "predicted": 22.669352139532535,
+        "previous": 22.366736111111113,
+        "alert": false,
+        "low": true
+      },
+      {
+        "day": "2023-08-25",
+        "actual": 24.065281690140846,
+        "predicted": 20.284137969860122,
+        "previous": 19.72513888888889,
+        "alert": true,
+        "low": false
+      },
+      {
+        "day": "2023-08-26",
+        "actual": 23.10881118881119,
+        "predicted": 24.203043555034533,
+        "previous": 24.065281690140846,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-08-27",
+        "actual": 20.786433566433566,
+        "predicted": 23.339404324400434,
+        "previous": 23.10881118881119,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-08-28",
+        "actual": 20.27612676056338,
+        "predicted": 21.24242755382173,
+        "previous": 20.786433566433566,
+        "alert": false,
+        "low": true
+      },
+      {
+        "day": "2023-08-29",
+        "actual": 26.185211267605634,
+        "predicted": 20.781649122499076,
+        "previous": 20.27612676056338,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-08-30",
+        "actual": 25.404685314685313,
+        "predicted": 26.117221092904188,
+        "previous": 26.185211267605634,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-08-31",
+        "actual": 22.588642857142858,
+        "predicted": 25.412449923764157,
+        "previous": 25.404685314685313,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-09-01",
+        "actual": 21.25846153846154,
+        "predicted": 22.86972148824632,
+        "previous": 22.588642857142858,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-09-02",
+        "actual": 20.474545454545453,
+        "predicted": 21.66864234458976,
+        "previous": 21.25846153846154,
+        "alert": false,
+        "low": true
+      },
+      {
+        "day": "2023-09-03",
+        "actual": 19.998085106382977,
+        "predicted": 20.960810077255005,
+        "previous": 20.474545454545453,
+        "alert": false,
+        "low": true
+      },
+      {
+        "day": "2023-09-04",
+        "actual": 19.760070921985815,
+        "predicted": 20.53059309937366,
+        "previous": 19.998085106382977,
+        "alert": true,
+        "low": true
+      },
+      {
+        "day": "2023-09-05",
+        "actual": 19.603125,
+        "predicted": 20.315679637006546,
+        "previous": 19.760070921985815,
+        "alert": true,
+        "low": true
+      },
+      {
+        "day": "2023-09-06",
+        "actual": 19.405352112676056,
+        "predicted": 20.173966269864998,
+        "previous": 19.603125,
+        "alert": true,
+        "low": true
+      },
+      {
+        "day": "2023-09-07",
+        "actual": 19.34104895104895,
+        "predicted": 19.99538844230912,
+        "previous": 19.405352112676056,
+        "alert": true,
+        "low": true
+      },
+      {
+        "day": "2023-09-08",
+        "actual": 19.304859154929577,
+        "predicted": 19.937326293024043,
+        "previous": 19.34104895104895,
+        "alert": true,
+        "low": true
+      },
+      {
+        "day": "2023-09-09",
+        "actual": 19.28368794326241,
+        "predicted": 19.904648936394757,
+        "previous": 19.304859154929577,
+        "alert": true,
+        "low": true
+      },
+      {
+        "day": "2023-09-10",
+        "actual": 19.26822695035461,
+        "predicted": 19.88553251939036,
+        "previous": 19.28368794326241,
+        "alert": true,
+        "low": true
+      },
+      {
+        "day": "2023-09-11",
+        "actual": 19.261180555555555,
+        "predicted": 19.871572109737194,
+        "previous": 19.26822695035461,
+        "alert": true,
+        "low": true
+      },
+      {
+        "day": "2023-09-12",
+        "actual": 19.34985915492958,
+        "predicted": 19.865209610345378,
+        "previous": 19.261180555555555,
+        "alert": true,
+        "low": true
+      },
+      {
+        "day": "2023-09-13",
+        "actual": 19.51292857142857,
+        "predicted": 19.945281413114646,
+        "previous": 19.34985915492958,
+        "alert": true,
+        "low": true
+      }
+    ],
+    "mae": 1.4467479382576365,
+    "baseline": 1.1359884851436666
+  },
+  {
+    "zone": "C",
+    "samples": 54,
+    "slope": 0.9490304923067776,
+    "intercept": 0.9618139281007672,
+    "threshold": 20.44045766843972,
+    "rows": [
+      {
+        "day": "2023-08-24",
+        "actual": 21.162836879432625,
+        "predicted": 21.970976451542057,
+        "previous": 22.1375,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-08-25",
+        "actual": 25.42855072463768,
+        "predicted": 21.04599143039674,
+        "previous": 21.162836879432625,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-08-26",
+        "actual": 23.060633802816902,
+        "predicted": 25.094283940951534,
+        "previous": 25.42855072463768,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-08-27",
+        "actual": 21.632978723404253,
+        "predicted": 22.847058578894412,
+        "previous": 23.060633802816902,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-08-28",
+        "actual": 21.097391304347827,
+        "predicted": 21.49217037603515,
+        "previous": 21.632978723404253,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-08-29",
+        "actual": 26.98611111111111,
+        "predicted": 20.983881584054714,
+        "previous": 21.097391304347827,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-08-30",
+        "actual": 25.835755395683453,
+        "predicted": 26.57245624132395,
+        "previous": 26.98611111111111,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-08-31",
+        "actual": 23.91125874125874,
+        "predicted": 25.48073359038372,
+        "previous": 25.835755395683453,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-09-01",
+        "actual": 22.86664335664336,
+        "predicted": 23.65432758299229,
+        "previous": 23.91125874125874,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-09-02",
+        "actual": 22.196642335766423,
+        "predicted": 22.66295573025952,
+        "previous": 22.86664335664336,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-09-03",
+        "actual": 21.86840579710145,
+        "predicted": 22.02710433157064,
+        "previous": 22.196642335766423,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-09-04",
+        "actual": 21.59923076923077,
+        "predicted": 21.715597847688347,
+        "previous": 21.86840579710145,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-09-05",
+        "actual": 21.33822695035461,
+        "predicted": 21.460142538471544,
+        "previous": 21.59923076923077,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-09-06",
+        "actual": 21.066408450704227,
+        "predicted": 21.212441955749554,
+        "previous": 21.33822695035461,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-09-07",
+        "actual": 20.90645390070922,
+        "predicted": 20.95447791120826,
+        "previous": 21.066408450704227,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-09-08",
+        "actual": 20.771338028169016,
+        "predicted": 20.80267616587979,
+        "previous": 20.90645390070922,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-09-09",
+        "actual": 20.667214285714287,
+        "predicted": 20.6744470828445,
+        "previous": 20.771338028169016,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-09-10",
+        "actual": 20.622307692307693,
+        "predicted": 20.575630476281866,
+        "previous": 20.667214285714287,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-09-11",
+        "actual": 20.57851063829787,
+        "predicted": 20.533012749833386,
+        "previous": 20.622307692307693,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-09-12",
+        "actual": 20.57241134751773,
+        "predicted": 20.491448010104858,
+        "previous": 20.57851063829787,
+        "alert": false,
+        "low": false
+      },
+      {
+        "day": "2023-09-13",
+        "actual": 20.55267605633803,
+        "predicted": 20.485659597173058,
+        "previous": 20.57241134751773,
+        "alert": false,
+        "low": false
+      }
+    ],
+    "mae": 0.9173988250868386,
+    "baseline": 1.0425567260761262
+  }
+]

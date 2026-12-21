@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>离线训练与仿真</title>
+<style>body{background:#f4f6f1;color:#193e36;font:16px/1.6 system-ui;margin:auto;max-width:1000px;padding:4%}a{color:#206857}nav{display:flex;justify-content:space-between}section{background:white;border-radius:16px;padding:4%;margin:20px 0}button{padding:9px 20px;border:1px solid #cedad4;border-radius:9px;background:white;color:inherit;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#145747;color:white}#plot{height:330px}p{color:#49665d}strong{font-size:19px}</style>
+<nav><a href="/">← 历史看板</a><a href="/demo.html">模拟灌溉回放 ↗</a></nav>
+<h1>次日土壤湿度预测</h1>
+<p>帕尔马实测数据 · 2023 年 6 月 29 日至 8 月 23 日训练，8 月 24 日至 9 月 13 日逐日验证。每次用前一天的实测均值预测下一天。</p>
+<div id="tabs"></div><section><strong id="summary" role="status">正在读取离线结果…</strong><div id="plot"></div><p id="score"></p><p id="alerts"></p></section>
+<p>单位沿用原始数据的 %RH。每天至少保留 100 条有效读数，排除零值和范围外值。只配对连续两天，缺测处断线。模拟巡检以训练目标值的下四分位数为界，仅供教学，不触发阀门。</p>
+<script src="echarts.min.js"></script><script>
+const by=id=>document.getElementById(id), chart=echarts.init(by('plot'));
+window.addEventListener('resize',()=>chart.resize());
+function show(m){
+ for(const b of by('tabs').children)b.setAttribute('aria-pressed',b.dataset.zone===m.zone);
+ const rows=m.rows,fmt=x=>x.toFixed(2),count=rows.filter(r=>r.alert).length;
+ by('summary').textContent=m.zone+' 区 · '+m.samples+' 对训练样本 · '+rows.length+' 天测试';
+ by('score').textContent='平均绝对误差（百分点）　线性回归 '+fmt(m.mae)+'　沿用前日值 '+fmt(m.baseline)+'。误差越小越好。';
+ by('alerts').textContent='模拟巡检阈值 '+fmt(m.threshold)+' %RH，预测低于阈值 '+count+' 天，其中实测也偏低 '+rows.filter(r=>r.alert&&r.low).length+' 天，漏报 '+rows.filter(r=>!r.alert&&r.low).length+' 天。';
+ const dates=Array.from({length:21},(_,i)=>new Date(Date.UTC(2023,7,24+i)).toISOString().slice(0,10));
+ chart.setOption({color:['#126653','#cc7625'],legend:{},tooltip:{trigger:'axis',valueFormatter:v=>v==null?'缺测':fmt(v)},grid:{left:44,right:18},xAxis:{type:'category',data:dates.map(d=>d.slice(5))},yAxis:{type:'value',scale:true,name:'%RH'},series:['actual','predicted'].map((key,i)=>({type:'line',name:i?'预测':'实测',data:dates.map(d=>rows.find(r=>r.day===d)?.[key]??null)}))});
+}
+fetch('/training.json').then(r=>r.json()).then(data=>{for(const m of data){const b=document.createElement('button');b.textContent=m.zone+' 区';b.dataset.zone=m.zone;b.onclick=()=>show(m);by('tabs').append(b)}show(data[0])}).catch(()=>by('summary').textContent='未能加载结果，请运行 python -m irrigation.train 后刷新。');
+</script></html>
