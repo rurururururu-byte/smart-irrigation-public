@@ -85,8 +85,8 @@ python -m unittest -v test_lab test_training test_ewelink test_forecast
 ### FR-E-04 番茄叶片三分类
 启动后打开 [叶片识别](http://127.0.0.1:8055/leaf.html)。浏览器使用随包参数识别，图片仅在本地解码。点击清除移除当前预览和分数。页面仅适合单叶居中、背景简单的番茄图像，不能排除其他病害。
 
-来源为 [PlantVillage 数据集](https://github.com/spMohanty/PlantVillage-Dataset)，Mohanty、Hughes 与 Salathé，参见[原论文](https://doi.org/10.3389/fpls.2016.01419)与[作者数据卡](https://github.com/spMohanty/PlantVillage-Dataset/blob/master/README_HF.md)。按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 标注，样本索引和衍生模型同许可。仅随附三张演示图。data/leaf_sources.json 记录来源 URL、上游 Git blob 校验值及作者 leaf-map.json 分组。每类对 GitHub 目录返回的前 1000 项按种子 606 打乱，只取分组唯一明确的叶片，每组一张，前 80 张训练、后 20 张留出。自定义子集，不等同于官方全量基准。
+来源为 [PlantVillage 数据集](https://github.com/spMohanty/PlantVillage-Dataset)，Mohanty、Hughes 与 Salathé，参见[原论文](https://doi.org/10.3389/fpls.2016.01419)与[作者数据卡](https://github.com/spMohanty/PlantVillage-Dataset/blob/master/README_HF.md)。按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 标注，样本索引和衍生模型同许可。随附 60 张留出集演示图。data/leaf_sources.json 记录来源 URL、上游 Git blob 校验值及作者 leaf-map.json 分组。每类对 GitHub 目录返回的前 1000 项按种子 606 打乱，只取分组唯一明确的叶片，每组一张，前 80 张训练、后 20 张留出。自定义子集，不等同于官方全量基准。
 
 重训使用 Python 3.9 和 requirements-ml.txt，执行 python -m irrigation.leaf /private/tmp/leaf06。首次下载需要网络，也可将相应 JPEG 按索引中的文件名放入缓存目录。若上游内容变化将停止校验。训练缩放到 256 像素，中心 192 像素提取颜色、通道差及相邻像素变化，共 234 维；标准化只拟合训练集，三类逻辑回归 C=0.05。离线测试执行 python -m unittest -v test_leaf test_forecast test_lab test_training test_ewelink。页内和 Python 在 60 张留出图上均正确 52 张；浏览器解码器和缩放算法可能导致其他图片分数不同。未评估跨设备泛化能力。
 
-叶片页可点击「选择示例图片」，使用三张精选留出图演示，与上传本地图片使用相同推理流程。随附三张 PlantVillage 原图（仅改名），来源与 CC BY-SA 3.0 许可见 static/leaf-examples/sources.txt。其余训练与测试照片不随包分发。
+叶片页可点击「选择示例图片」，使用60 张随机混排的编号留出图（每页 12 张）演示，与上传本地图片使用相同推理流程。随附 60 张 PlantVillage 原图（仅改名），来源与 CC BY-SA 3.0 许可见 static/leaf-examples/sources.txt。训练照片不随包分发。

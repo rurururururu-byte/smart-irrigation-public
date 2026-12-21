@@ -46,9 +46,9 @@ async function recognize(f,token){
 fetch('/leaf-model.json').then(r=>r.json()).then(m=>{
  model=m;el('eval').textContent='留出测试 · '+m.test+' 张 · 准确率 '+(m.accuracy*100).toFixed(1)+'%';
  m.confusion.forEach((line,i)=>{const row=el('matrix').insertRow();row.insertCell().textContent=m.labels[i];line.forEach((v,j)=>{const cell=row.insertCell();cell.textContent=v;if(i===j)cell.className='good'})});
- ['0-80','1-81','2-81'].forEach((id,i)=>{
+ Array.from({length:60},(_,i)=>String(i+1).padStart(2,'0')).forEach(id=>{
   const b=document.createElement('button'),img=new Image();
-  img.src='/leaf-examples/'+id+'.jpg';img.alt='';b.append(img,m.labels[i]);
+  img.dataset.src='/leaf-examples/sample-'+id+'.jpg';img.alt='';b.append(img,'示例 '+id);
   b.onclick=async()=>{
    reset();const token=sequence;b.setAttribute('aria-pressed','true');
    try{
@@ -60,5 +60,17 @@ fetch('/leaf-model.json').then(r=>r.json()).then(m=>{
   };
   el('choices').append(b);
  });
+ let page=0;
+ function turn(n){
+  page=Math.min(4,Math.max(0,n));
+  [...el('choices').children].forEach((b,i)=>{
+   b.hidden=Math.floor(i/12)!==page;
+   const img=b.firstChild;
+   if(!b.hidden&&!img.hasAttribute('src'))img.src=img.dataset.src;
+  });
+  el('page').textContent=(page+1)+' / 5';
+  el('prev').disabled=page===0;el('next').disabled=page===4;
+ }
+ el('prev').onclick=()=>turn(page-1);el('next').onclick=()=>turn(page+1);turn(0);
  el('examples').disabled=false;el('file').disabled=false;reset()
 }).catch(()=>el('result').textContent='未能加载模型，请检查本机服务');
