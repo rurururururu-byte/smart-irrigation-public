@@ -41,5 +41,7 @@ def summary(run_id: str):
                 issues=query("SELECT * FROM samples WHERE quality!='ok'"))
 
 
+from .ewelink import cloud
+app.include_router(cloud)
 app.include_router(router)
 app.mount('/', StaticFiles(directory=ROOT / 'static', html=True))

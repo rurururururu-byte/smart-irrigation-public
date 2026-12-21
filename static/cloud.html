@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>易微联设备 · 智慧农业</title>
+<style>body{margin:0;background:#f4f6f1;color:#193e36;font:16px/1.65 system-ui}main{max-width:680px;margin:6vh auto;padding:0 5%}a{color:#206857}section{background:white;border:1px solid #d6dfd7;border-radius:16px;padding:24px;margin:20px 0}label,input{display:block}input,button{box-sizing:border-box;font:inherit;border-radius:8px;padding:10px 15px;border:1px solid #bdcec6}input{width:100%;margin:5px 0 18px}button{background:#145747;color:white;cursor:pointer}button:disabled{opacity:.6}p,small{color:#536c65}li{padding:12px 0;border-bottom:1px solid #dae4dc}ul{list-style:none;padding:0}#out{background:white;color:#145747}</style>
+<main><a href="/">← 返回监测看板</a><h1>易微联设备</h1><p>只读取设备名称、共享来源和在线状态。不会操作灌溉阀门。</p>
+<section><strong id="status" role="status">正在检查授权…</strong><ul id="list"></ul><div id="actions" hidden><button id="refresh">刷新设备</button> <button id="out">清除本机授权</button></div></section>
+<section><form id="form" autocomplete="off" method="post"><label>APPID<input id="app" required></label><label>APP SECRET<input id="secret" type="password" required autocomplete="new-password"></label><button id="go" type="submit">前往易微联授权 ↗</button><p role="alert" id="hint"></p><a hidden id="fallback" rel="noreferrer">点击这里直接打开易微联授权页 ↗</a></form><p>从开发者平台「查看应用」复制以上两项。凭据仅保留在本机服务内存中，重启后需要重新授权。</p><small>请在这台电脑的同一浏览器内完成登录，使用能看到学校设备的易微联账号。</small></section></main>
+<script>
+const el=id=>document.getElementById(id), say=text=>el('status').textContent=text;
+async function post(path,data={}){
+ const r=await fetch('/api/ewelink/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store'});
+ const result=await r.json();if(!r.ok)throw Error(result.detail||'请求失败');return result;
+}
+async function load(){el('list').replaceChildren();say('正在读取设备…');el('refresh').disabled=true;
+ try{
+ const {region,rows,families,warnings}=await post('devices');
+ el('actions').hidden=false;
+ const line=text=>{const li=document.createElement('li');li.textContent=text;el('list').append(li)};
+ const count=kind=>rows.filter(d=>d.kind===kind).length;
+ say(`已授权 · ${region} 区 · 自有 ${count('自有')} · 共享 ${count('共享')} · 群组 ${count('群组')} · 其他 ${count('其他')}`);
+ for(const f of families)line(`${f.name} · ${f.rooms} 个房间 · ${f.count} 个条目`);
+ for(const d of rows)line(`${d.name} · ${d.kind} · ${d.online===true?'在线':d.online===false?'离线':'状态未知'}`);
+ for(const w of warnings)line('查询未完成 · '+w);
+ if(!rows.length&&!warnings.length)line('默认清单和可查询的家庭均未返回条目，请确认园区管理员是否已共享设备。');
+ }catch(e){say(e.message);el('actions').hidden=e.message==='尚未授权'}finally{el('refresh').disabled=false}}
+el('form').onsubmit=async e=>{
+ e.preventDefault();const go=el('go'),hint=el('hint'),link=el('fallback');
+ go.disabled=true;link.hidden=true;hint.textContent='正在生成授权链接…';
+ try{
+  const {url}=await post('login',{app:el('app').value,secret:el('secret').value});
+  link.href=url;link.hidden=false;el('secret').value='';
+  hint.textContent='正在跳转。如果没有自动打开，请点击下方链接。';
+  window.location.assign(url);
+ }catch(err){hint.textContent='无法跳转，请检查本机服务和应用凭据。'+err.message}
+ finally{go.disabled=false}
+};
+el('refresh').onclick=load;el('out').onclick=async()=>{await post('logout');location.replace('/cloud.html')};
+const error=new URLSearchParams(location.search).get('error');history.replaceState(null,'','/cloud.html');if(error)say(error);else load();
+</script></html>

@@ -1,7 +1,7 @@
 # 智能农业环境监测与灌溉决策 · V0.1
 
 
-[历史看板](http://127.0.0.1:8055/) 展示帕尔马 77 天实测记录，[模拟回放](http://127.0.0.1:8055/demo.html) 用T02-A 合成数据验证分区灌溉。演示只操作本地 SQLite，未接入云账号或真实阀门。首次安装依赖需要联网，之后可离线运行。
+[历史看板](http://127.0.0.1:8055/) 展示帕尔马 77 天实测记录，[模拟回放](http://127.0.0.1:8055/demo.html) 用T02-A 合成数据验证分区灌溉。历史看板和模拟回放只使用本地 SQLite，安装依赖后可离线运行。易微联查询单独联网，不会驱动阀门或改写两套本地数据。
 
 ## 从项目根目录启动（macOS）
 
@@ -12,7 +12,7 @@ python -m pip install -r requirements.txt
 python -m pip check
 python fetch_parma.py
 python -m irrigation.replay
-python -m uvicorn irrigation.api:app --host 127.0.0.1 --port 8055
+python -m uvicorn irrigation.api:app --host 127.0.0.1 --port 8055 --no-access-log
 ```
 
 首页显示历史曲线。打开 [模拟回放](http://127.0.0.1:8055/demo.html)，切换 A、B、C。A 区 08:20 至 08:30 显示灌溉区间，B、C 区均为 0 L。按 Control+C 停服。
@@ -33,6 +33,12 @@ python -m uvicorn irrigation.api:app --host 127.0.0.1 --port 8055
 | GET /api/runs/T02-A/summary | 模拟命令、回执和用水量 |
 
 
+
+## 可选的云端只读验证
+
+在同一浏览器打开[易微联设备](http://127.0.0.1:8055/cloud.html)，使用自己的应用凭据授权。平台注册的回调地址须为 `http://127.0.0.1:8055/api/ewelink/callback`。仅在本机运行，关闭访问日志以免记录回调参数。请勿提交凭据、回调链接或设备标识。
+
+页面按区域显示自有、共享、群组和其他条目。默认清单和各家庭可能重叠，不能将各行相加。空清单只说明当前查询没有可见条目。清除本机授权或重启服务后需重新登录。未获得设备时可独立运行 `.venv/bin/python -m unittest test_ewelink` 验证模拟授权与分页。
 
 ## 帕尔马历史库
 
