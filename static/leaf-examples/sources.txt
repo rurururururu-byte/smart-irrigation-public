@@ -1,0 +1,6 @@
+PlantVillage · Mohanty, Hughes & Salathé · CC BY-SA 3.0
+https://creativecommons.org/licenses/by-sa/3.0/
+Original images, renamed only.
+0-80.jpg https://raw.githubusercontent.com/spMohanty/PlantVillage-Dataset/master/raw/color/Tomato___healthy/4c2c45b2-7e33-4b1d-9125-b14b5ccafedd___RS_HL%209991.JPG
+1-81.jpg https://raw.githubusercontent.com/spMohanty/PlantVillage-Dataset/master/raw/color/Tomato___Early_blight/d452210c-ee07-4a6e-a0e0-15676dafacb1___RS_Erly.B%207419.JPG
+2-81.jpg https://raw.githubusercontent.com/spMohanty/PlantVillage-Dataset/master/raw/color/Tomato___Late_blight/4431e0a9-f61b-4eff-a592-506a6c6606b2___RS_Late.B%207104.JPG

@@ -18,13 +18,21 @@ function predict(pixels){
  return exp.map(v=>v/sum);
 }
 function reset(){
+ for(const b of el("choices").children)b.setAttribute("aria-pressed","false");
  sequence++;ctx.clearRect(0,0,256,256);canvas.hidden=true;el('tip').hidden=false;
  el('scores').replaceChildren();el('file').value='';el('result').textContent=model?'等待选择照片':'模型尚未就绪';
 }
 el('clear').onclick=reset;
 document.querySelector('label').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el('file').click()}};
-el('file').onchange=async e=>{
- const f=e.target.files[0];if(!f)return;reset();const token=sequence;
+el('examples').onclick=()=>{
+ el('gallery').hidden=!el('gallery').hidden;
+ el('examples').setAttribute('aria-expanded',String(!el('gallery').hidden));
+};
+el('file').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ reset();recognize(f,sequence);
+};
+async function recognize(f,token){
  if(!['image/jpeg','image/png'].includes(f.type)||f.size>8388608){el('result').textContent='请选择 8 MB 以内的 JPEG 或 PNG';return}
  try{
   const image=await createImageBitmap(f,{resizeWidth:256,resizeHeight:256});
@@ -38,5 +46,19 @@ el('file').onchange=async e=>{
 fetch('/leaf-model.json').then(r=>r.json()).then(m=>{
  model=m;el('eval').textContent='留出测试 · '+m.test+' 张 · 准确率 '+(m.accuracy*100).toFixed(1)+'%';
  m.confusion.forEach((line,i)=>{const row=el('matrix').insertRow();row.insertCell().textContent=m.labels[i];line.forEach((v,j)=>{const cell=row.insertCell();cell.textContent=v;if(i===j)cell.className='good'})});
- el('file').disabled=false;reset()
+ ['0-80','1-81','2-81'].forEach((id,i)=>{
+  const b=document.createElement('button'),img=new Image();
+  img.src='/leaf-examples/'+id+'.jpg';img.alt='';b.append(img,m.labels[i]);
+  b.onclick=async()=>{
+   reset();const token=sequence;b.setAttribute('aria-pressed','true');
+   try{
+    const response=await fetch(img.src);
+    if(!response.ok)throw Error();
+    const file=await response.blob();
+    if(token===sequence)await recognize(file,token);
+   }catch{if(token===sequence)el('result').textContent='示例加载失败，请重试'}
+  };
+  el('choices').append(b);
+ });
+ el('examples').disabled=false;el('file').disabled=false;reset()
 }).catch(()=>el('result').textContent='未能加载模型，请检查本机服务');
