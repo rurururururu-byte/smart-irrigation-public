@@ -14,7 +14,7 @@ def fit(x, y):
     similarity = x @ x.T
     np.fill_diagonal(similarity,-1)
     cutoff = float(np.quantile(similarity.max(axis=1),.05))
-    clf = LogisticRegression(C=45,class_weight='balanced',max_iter=2000).fit(x,y)
+    clf = LogisticRegression(C=90,class_weight='balanced',max_iter=2000).fit(x,y)
     return cutoff,clf
 
 
@@ -36,7 +36,7 @@ def train(vectors):
     print('total, accepted, correct accepted, forced-choice correct, cutoff:',sum(test),sum(accepted),sum(accepted & (pred==y[test])),sum(pred==y[test]),cutoff)
     return dict(labels=labels,gallery=base['gallery'],scale=1,weights=clf.coef_.round(8).tolist(),
                 bias=clf.intercept_.tolist(),references=ref.tolist(),cutoff=cutoff,minimum=.65,
-                train=len(ref),test=int(sum(test)),confusion=matrix.tolist())
+                regularizationC=90,train=len(ref),test=int(sum(test)),confusion=matrix.tolist())
 
 
 if __name__=='__main__':

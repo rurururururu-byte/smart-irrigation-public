@@ -1,8 +1,8 @@
 // Only user-confirmed embeddings are used for gradients. The gallery is evaluation-only.
 const STORE='leaf-feedback-v1',dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
-const emptyState=()=>({uploads:0,samples:[],history:[],active:0,auto:false});
+const emptyState=()=>({generation:2,uploads:0,samples:[],history:[],active:0,auto:false});
 let state=emptyState(),base,hold,offerRow,current,busy=false,running=false,cancelled=false;
-const version=i=>'V1.'+i, pct=(n,d)=>d?(100*n/d).toFixed(1)+'%':'—';
+const version=i=>'V2.'+i, pct=(n,d)=>d?(100*n/d).toFixed(1)+'%':'—';
 function persist(next){
  try{localStorage.setItem(STORE,JSON.stringify(next))}
  catch{el('training').textContent='浏览器存储不可用或已满，本次更改未保存。';return false}
@@ -164,6 +164,12 @@ async function setupFeedback(head){
  base=head;hold=await fetch('/vision/holdout.json').then(r=>r.json());
  if(base.gallery.some(name=>!hold[name]))throw Error('图库不完整');
  try{state=JSON.parse(localStorage.getItem(STORE))||emptyState()}catch{}
+ if(state.generation!==2){
+  // The encoder and label order are unchanged. Revalidate on the new head.
+  state={...state,generation:2,active:0,previousHistory:state.history,history:[]};
+  if(state.samples.length)state.history.push({n:state.samples.length,...evaluate(fitHead(state.samples.length)),time:new Date().toLocaleString('zh-CN')});
+  if(persist(state))el('training').textContent='已切换到扩容模型，原有标注已保留。旧版本成绩已归档。';
+ }
  initialScore=evaluate(base);current=state.active?fitHead(state.history[state.active-1].n):base;
  el('truth').add(new Option('选择真实类别',''));base.labels.forEach((name,i)=>el('truth').add(new Option(name,i)));
  el('yes').onclick=()=>record(offerRow.pred);

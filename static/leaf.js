@@ -119,7 +119,7 @@ function activate(m){
 }
 async function init(){
  await tf.setBackend('cpu');await tf.ready();
- const [net,head]=await Promise.all([tf.loadLayersModel('/vision/model.json'),fetch('/vision/head.json').then(r=>r.json())]);
+ const [net,head]=await Promise.all([tf.loadLayersModel('/vision/model.json'),fetch('/vision/head.json?v=2').then(r=>r.json())]);
  encoder=tf.model({inputs:net.inputs,outputs:net.getLayer('global_average_pooling2d_1').output});
  await setupFeedback(head);
  activate(head);

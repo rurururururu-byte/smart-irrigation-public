@@ -27,6 +27,6 @@ h1,h2{margin:12px 0 6px}h2{font-size:19px}p,small{color:#50675e}button,label{fon
 <details><summary>混淆矩阵与错误图片</summary><div id="matrixBox"></div><div id="errors"></div></details></section>
 <section><h2 id="eval">独立测试集</h2><p>下表为离线特征测试。浏览器还检查画质，缩放和解码也可能影响判定。拒识计入测试总数。同一叶片只留一张照片。</p>
 <table><thead><tr><th>实际类别</th><th>测试数</th><th>判对数</th><th>拒识</th><th>召回率</th></tr></thead><tbody id="matrix"></tbody></table>
-<p>初始模型浏览器复验 125 张，正确 87 张、错误 4 张、拒识 34 张。另测 30 张未支持的草莓叶片，28 张拒识、2 张误判。尚未验证校园现场拍摄效果。</p>
+<p>扩容模型使用 1,567 张训练图。浏览器复验 125 张，正确 98 张、错误 5 张、拒识 22 张。另测 30 张未支持的草莓叶片，25 张拒识、5 张误判。尚未验证校园现场拍摄效果。</p>
 <small><a href="https://github.com/spMohanty/PlantVillage-Dataset">PlantVillage · Mohanty 等</a>　<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>　四种作物子集 · MobileNet V1 迁移学习。</small></section>
-<script src="/vision/runtime.js"></script><script src="/vision/tf.min.js"></script><script src="feedback.js?v=2"></script><script src="leaf.js?v=11"></script></html>
+<script src="/vision/runtime.js"></script><script src="/vision/tf.min.js"></script><script src="feedback.js?v=3"></script><script src="leaf.js?v=12"></script></html>
