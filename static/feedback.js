@@ -17,7 +17,7 @@ function probabilities(x,h){
 function score(x,h){
  if(!base.references.some(r=>dot(x,r)>=base.cutoff))return {id:-1,error:'无法可靠识别 · 与已知叶片差异较大'};
  const p=probabilities(x,h),best=Math.max(...p);
- return best>=base.minimum?{id:p.indexOf(best),p}:{id:-1,error:'无法可靠识别 · 模型评分不足，请换一张清晰的单叶照片'};
+ return best>=base.minimum?{id:p.indexOf(best),p}:{id:-1,p};
 }
 function fitHead(n){
  const h={weights:base.weights.map(w=>w.slice()),bias:base.bias.slice()};

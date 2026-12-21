@@ -11,7 +11,7 @@ h1,h2{margin:12px 0 6px}h2{font-size:19px}p,small{color:#50675e}button,label{fon
 <p id="scope"></p><main><section><div id="view"><span id="tip">在这里预览叶片</span><canvas width="256" height="256" hidden></canvas></div>
 <label for="file" tabindex="0">上传本地图片</label> <button id="examples" aria-expanded="false" aria-controls="gallery" disabled>选择示例图片</button> <button id="clear">清除</button><input id="file" type="file" accept="image/png,image/jpeg" hidden disabled><p>支持 JPEG、PNG，短边至少 128 像素，最大 8 MB。</p>
 <div id="gallery" hidden><small><span id="total"></span> · 点击图片查看识别结果</small><div id="choices"></div><div id="pager"><button id="prev">上一页</button><span id="page" aria-live="polite"></span><button id="next">下一页</button></div><small>留出测试集 · <a href="/leaf-examples/sources.txt">图片来源与许可</a></small></div></section>
-<section><h2>模型评分</h2><strong id="result" role="status">正在加载模型…</strong><div id="scores"></div><div id="feedback" hidden><b>本次识别是否正确？</b><p><button id="yes" class="primary">识别正确</button> <button id="no">纠正或补标</button> <button id="skip">无法确定</button></p><div id="fix" hidden><select id="truth" aria-label="真实类别"></select> <button id="save">确认加入训练库</button></div><small>只标注能确认的支持类别。范围外图片请选择无法确定。</small></div><p id="notice" role="status"></p><p>仅比较支持的类别。评分未经校准，范围外图片仍可能被误判。仅作课程实验，不用于确诊或自动控制。</p></section></main>
+<section><h2>模型评分</h2><strong id="result" role="status">正在加载模型…</strong><div id="scores"></div><details id="answer" hidden><summary>核对示例的真实标签</summary><p id="reference"></p></details><div id="feedback" hidden><b>本次识别是否正确？</b><p><button id="yes" class="primary">识别正确</button> <button id="no">纠正或补标</button> <button id="skip">无法确定</button></p><div id="fix" hidden><select id="truth" aria-label="真实类别"></select> <button id="save">确认加入训练库</button></div><small>只标注能确认的支持类别。范围外图片请选择无法确定。</small></div><p id="notice" role="status"></p><p>仅比较支持的类别。评分未经校准，范围外图片仍可能被误判。仅作课程实验，不用于确诊或自动控制。</p></section></main>
 <section id="lab">
 <h2>本机训练中心</h2><div id="stats"></div>
 <button class="primary" id="train" disabled>开始训练</button><label><input type="checkbox" id="auto">每新增 10 张标注自动训练</label>
@@ -29,4 +29,4 @@ h1,h2{margin:12px 0 6px}h2{font-size:19px}p,small{color:#50675e}button,label{fon
 <table><thead><tr><th>实际类别</th><th>测试数</th><th>判对数</th><th>拒识</th><th>召回率</th></tr></thead><tbody id="matrix"></tbody></table>
 <p>初始模型浏览器复验 125 张，正确 87 张、错误 4 张、拒识 34 张。另测 30 张未支持的草莓叶片，28 张拒识、2 张误判。尚未验证校园现场拍摄效果。</p>
 <small><a href="https://github.com/spMohanty/PlantVillage-Dataset">PlantVillage · Mohanty 等</a>　<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>　四种作物子集 · MobileNet V1 迁移学习。</small></section>
-<script src="/vision/runtime.js"></script><script src="/vision/tf.min.js"></script><script src="feedback.js?v=1"></script><script src="leaf.js?v=10"></script></html>
+<script src="/vision/runtime.js"></script><script src="/vision/tf.min.js"></script><script src="feedback.js?v=2"></script><script src="leaf.js?v=11"></script></html>

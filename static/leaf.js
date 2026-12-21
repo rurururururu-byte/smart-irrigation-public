@@ -29,6 +29,7 @@ function extract(source){
 }
 function reset(){
  feedbackReset();
+ el('answer').hidden=true;el('answer').open=false;el('reference').textContent='';
  for(const b of el("choices").children)b.setAttribute("aria-pressed","false");
  sequence++;ctx.clearRect(0,0,256,256);canvas.hidden=true;el('tip').hidden=false;
  el('scores').replaceChildren();el('file').value='';el('result').textContent=model?'等待选择照片':'模型尚未就绪';
@@ -43,7 +44,7 @@ el('file').onchange=e=>{
  const f=e.target.files[0];if(!f)return;
  reset();recognize(f,sequence,true);
 };
-async function recognize(f,token,local=false){
+async function recognize(f,token,local=false,example=null){
  if(local)countUpload();
  if(!['image/jpeg','image/png'].includes(f.type)||f.size>8388608){el('result').textContent='请选择 8 MB 以内的 JPEG 或 PNG';return}
  try{
@@ -57,16 +58,25 @@ async function recognize(f,token,local=false){
   await new Promise(resolve=>setTimeout(resolve,10));if(token!==sequence)return;
   let prediction;
   try{const vec=extract(canvas);prediction=score(vec,activeHead());if(local)await offer(f,vec,prediction,token);if(token!==sequence)return}catch{el('result').textContent='模型运行失败，请刷新页面重试';return}
+  if(example && hold[example]){
+   el('reference').textContent='PlantVillage 标注 · '+model.labels[hold[example].label]+'（仅供核对，不参与预测）';
+   el('answer').hidden=false;
+  }
   const {p,error}=prediction;
   if(error){el('result').textContent=error;return}
   const best=Math.max(...p);
-  el('result').textContent='最高评分 · '+model.labels[p.indexOf(best)];
+  el('result').textContent=prediction.id<0?'未确认 · 以下为候选':'最高评分 · '+model.labels[p.indexOf(best)];
+  if(prediction.id<0){
+   const note=document.createElement('p');
+   note.textContent='图片已通过画质检查。最高评分 '+(100*best).toFixed(1)+'%，低于 '+(model.minimum*100).toFixed(0)+'% 判定线。此图计为拒识。';
+   el('scores').append(note);
+  }
   p.map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v).slice(0,3).forEach(({v,i})=>{const bar=document.createElement('progress');bar.value=v;bar.max=1;bar.setAttribute('aria-label',model.labels[i]);el('scores').append(model.labels[i]+'　'+(v*100).toFixed(1)+'%',bar)});
  }catch{if(token===sequence)el('result').textContent='图片无法读取，请重新选择'}
 };
 function activate(m){
  model=m;reset();
- el('scope').textContent='番茄、苹果、马铃薯、甜椒 · 11 种组合，显示评分前三项。画质、样本相似度或评分不足时不显示分类。';
+ el('scope').textContent='番茄、苹果、马铃薯、甜椒 · 11 种组合，显示评分前三项。低分只显示候选，画质或相似度不足时不分类。';
  el('matrix').replaceChildren();el('choices').replaceChildren();
  const refused=m.confusion.reduce((n,r)=>n+r.at(-1),0);
  const correct=m.confusion.reduce((n,r,i)=>n+r[i],0);
@@ -88,7 +98,7 @@ function activate(m){
     const response=await fetch(img.dataset.src);
     if(!response.ok)throw Error();
     const file=await response.blob();
-    if(token===sequence)await recognize(file,token);
+    if(token===sequence)await recognize(file,token,false,img.dataset.src.split('/').pop());
    }catch{if(token===sequence)el('result').textContent='示例加载失败，请重试'}
   };
   el('choices').append(b);
