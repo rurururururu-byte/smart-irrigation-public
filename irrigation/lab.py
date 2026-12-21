@@ -9,11 +9,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CFG = json.loads((ROOT/'config.json').read_text())
 STAGES = {'苗期': (.18,.19,.18), '开花': (.20,.21,.20), '膨果': (.22,.23,.22)}
+STRATEGIES = ('固定', '分区阶段', '短脉冲')
 FAULTS = ('正常','缺测','突变','离线','低温','回执超时','重复回执','断电','漂移')
 
 
 def threshold(zone, stage, strategy):
-    if strategy == '固定':
+    if strategy in ('固定', '短脉冲'):
         return CFG['start']
     if strategy != '分区阶段':
         raise ValueError('未知策略')
@@ -21,7 +22,8 @@ def threshold(zone, stage, strategy):
 
 
 class Valve:
-    def __init__(self):
+    def __init__(self, pulse=False):
+        self.max_minutes = min(10 if pulse else 30, CFG['max_min'])
         self.start = None
         self.low = 0
         self.last = None
@@ -29,7 +31,7 @@ class Valve:
         self.ledger = {}
         self.locked = False
 
-    def tick(self, t, value, temp, limit, fault='正常'):
+    def tick(self, t, value, temp, limit, fault='正常', final=False):
         if t in self.ledger:
             return self.ledger[t]
         if self.last is not None and t < self.last:
@@ -37,7 +39,7 @@ class Valve:
         gap = self.last is not None and t-self.last != CFG['step_min']
         self.last = t
         start = self.start
-        deadline = start+min(30,CFG['max_min']) if start is not None else None
+        deadline = start+self.max_minutes if start is not None else None
         quality = '有效'
         if value is None or temp is None:
             quality = '缺测'
@@ -63,6 +65,8 @@ class Valve:
             reason = '等待人工核验'
         elif start is not None:
             reason = '灌溉中'
+        elif final:
+            reason = '周期结束，不再新开阀'
         elif self.low >= CFG['count']:
             reason = '持续低墒'
             if fault == '回执超时':
@@ -91,7 +95,9 @@ class Valve:
 
 
 def scenario(zone, strategy, fault):
-    valve = Valve()
+    if CFG['step_min'] != 10 or CFG['max_min'] != 20 or CFG['count'] != 3:
+        raise ValueError('教学场景固定使用 10 分钟步长、20 分钟上限、3 次连续采样')
+    valve = Valve(strategy == '短脉冲')
     state = [.19,.225,.245]['ABC'.index(zone)]
     rows = []
     for i in range(145):
@@ -105,18 +111,22 @@ def scenario(zone, strategy, fault):
         value = {'缺测':None,'突变':.9}.get(event,state)
         temp = 1 if event=='低温' else 22
         limit = threshold(zone,stage,strategy)
-        row = valve.tick(i*10,value,temp,limit,event)
+        row = valve.tick(i*10,value,temp,limit,event,final=i==144)
         row.update(stage=stage,actual=state,fault=event)
         rows.append(row)
         # Teaching bucket: 500 L equivalent volume, identical external loss in both runs.
         loss = .002 if 36 <= i < 108 else .0008
-        state = round(max(0,min(.45,state-loss+(.04 if row['active'] else 0))),5)
+        state = round(max(0,min(.45,state-loss+(CFG['flow_l_min']*10/500 if row['active'] else 0))),5)
     return rows
 
 
 def summary(rows):
     closed = [r for r in rows if r['action']=='关闭']
-    return dict(litres=sum(r['litres'] for r in closed), events=len(closed),
+    applied = sum(r['active'] for r in rows[:-1])*10*CFG['flow_l_min']
+    stored = round(500*(rows[-1]['actual']-rows[0]['actual']), 5)
+    return dict(applied=applied, stored=stored, net=round(applied-stored,5),
+                end_pct=round(100*rows[-1]['actual'],3),
+                litres=sum(r['litres'] for r in closed), events=len(closed),
                 mean_min=sum(r['minutes'] for r in closed)/len(closed) if closed else None,
                 unknown=sum(r['action']=='未知' for r in rows),
                 deficit_min=sum(r['actual']<.18 for r in rows[:-1])*10,
@@ -129,7 +139,7 @@ def build(path):
         db.execute('CREATE TABLE IF NOT EXISTS experiments(id TEXT PRIMARY KEY, payload TEXT)')
         for fault in FAULTS:
             for zone in 'ABC':
-                for strategy in ('固定','分区阶段'):
+                for strategy in STRATEGIES:
                     rows = scenario(zone,strategy,fault)
                     key = '/'.join((fault,zone,strategy))
                     result = dict(id=key,rows=rows,**summary(rows))
@@ -144,7 +154,7 @@ if __name__ == '__main__':
     (ROOT/'static/lab.json').write_text(json.dumps(results,ensure_ascii=False,separators=(',',':')))
     with (ROOT/'static/compare.csv').open('w',encoding='utf-8-sig',newline='') as out:
         writer = csv.writer(out,lineterminator='\n')
-        writer.writerow(['故障/区域/策略','确认升数','次数','平均分钟','未知','低于18%分钟','误启动','节水率%','整轮均耗时ms','峰值KiB'])
+        writer.writerow(['故障/区域/策略','确认升数','次数','平均分钟','未知','低于18%分钟','误启动','确认用水降幅%','整轮均耗时ms','峰值KiB','期末VWC%','模型入水L','储水变化L','净消耗L'])
         for r in results:
             args = r['id'].split('/')
             base = next(x['litres'] for x in results if x['id']==r['id'].rsplit('/',1)[0]+'/固定')
@@ -156,4 +166,4 @@ if __name__ == '__main__':
             ms = (time.perf_counter()-start)*100
             peak = tracemalloc.get_traced_memory()[1]
             tracemalloc.stop()
-            writer.writerow([r[k] for k in ('id','litres','events','mean_min','unknown','deficit_min','false_starts')]+[saving,round(ms,3),round(peak/1024,2)])
+            writer.writerow([r[k] for k in ('id','litres','events','mean_min','unknown','deficit_min','false_starts')]+[saving,round(ms,3),round(peak/1024,2),r['end_pct'],r['applied'],r['stored'],r['net']])

@@ -50,6 +50,16 @@ class Lab(unittest.TestCase):
             p = Path(d)/'lab.sqlite'
             rows = build(p)
             db = sqlite3.connect(p)
-            self.assertEqual(db.execute('select count(*) from experiments').fetchone()[0],54)
+            self.assertEqual(db.execute('select count(*) from experiments').fetchone()[0],81)
             self.assertEqual(json.loads(db.execute('select payload from experiments where id=?',(rows[0]['id'],)).fetchone()[0]),rows[0])
             db.close()
+
+    def test_balance(self):
+        for z in 'ABC':
+            for mode in ('固定','分区阶段','短脉冲'):
+                rows = scenario(z,mode,'正常')
+                result = summary(rows)
+                self.assertAlmostEqual(result['net'],100.8)
+                self.assertEqual(result['applied'],result['litres'])
+                if mode == '短脉冲':
+                    self.assertLessEqual(max(r['minutes'] for r in rows),10)
