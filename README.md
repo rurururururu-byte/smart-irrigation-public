@@ -81,3 +81,10 @@ python -m unittest -v test_lab test_training test_ewelink test_forecast
 ```
 
 固定随机种子 6。随机森林 80 棵树，深度 4，叶节点至少 3 个样本；梯度提升 40 轮，深度 2，学习率 0.05，叶节点至少 3 个样本。以当地日期聚合非零有效湿度与土温，分别要求每天至少 100 条。仅使用前一天的均值。三次扩展窗口验证起始日分别为 8 月 3、10、17 日，每次 7 天。按验证期 MAE 选择模型，在 8 月 24 日前的全部可用样本上重训，之后 21 天逐日使用前日实测值，不滚动更新模型。该时段在旧版已用于评估，不是新的独立外部数据。
+
+### FR-E-04 番茄叶片三分类
+启动后打开 [叶片识别](http://127.0.0.1:8055/leaf.html)。浏览器使用随包参数识别，图片仅在本地解码。点击清除移除当前预览和分数。页面仅适合单叶居中、背景简单的番茄图像，不能排除其他病害。
+
+来源为 [PlantVillage 数据集](https://github.com/spMohanty/PlantVillage-Dataset)，Mohanty、Hughes 与 Salathé，参见[原论文](https://doi.org/10.3389/fpls.2016.01419)与[作者数据卡](https://github.com/spMohanty/PlantVillage-Dataset/blob/master/README_HF.md)。按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 标注，样本索引和衍生模型同许可。未附原图。data/leaf_sources.json 记录来源 URL、上游 Git blob 校验值及作者 leaf-map.json 分组。每类对 GitHub 目录返回的前 1000 项按种子 606 打乱，只取分组唯一明确的叶片，每组一张，前 80 张训练、后 20 张留出。自定义子集，不等同于官方全量基准。
+
+重训使用 Python 3.9 和 requirements-ml.txt，执行 python -m irrigation.leaf /private/tmp/leaf06。首次下载需要网络，也可将相应 JPEG 按索引中的文件名放入缓存目录。若上游内容变化将停止校验。训练缩放到 256 像素，中心 192 像素提取颜色、通道差及相邻像素变化，共 234 维；标准化只拟合训练集，三类逻辑回归 C=0.05。离线测试执行 python -m unittest -v test_leaf test_forecast test_lab test_training test_ewelink。页内和 Python 在 60 张留出图上均正确 52 张；浏览器解码器和缩放算法可能导致其他图片分数不同。未评估跨设备泛化能力。
