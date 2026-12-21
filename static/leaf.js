@@ -19,21 +19,16 @@ function quality(px){
  }
  if(edges/(192*192)<12)return '细节不足或画面模糊，请对焦叶片后重拍';
 }
-function classify(){
+function extract(source){
  const vec=tf.tidy(()=>{
-  const input=tf.image.resizeBilinear(tf.browser.fromPixels(canvas),[224,224],false,true).toFloat().div(127.5).sub(1).expandDims();
+  const input=tf.image.resizeBilinear(tf.browser.fromPixels(source),[224,224],false,true).toFloat().div(127.5).sub(1).expandDims();
   const v=encoder.predict(input).flatten();
   return v.div(v.norm().maximum(1e-8)).dataSync();
  });
- const dot=w=>w.reduce((a,b,i)=>a+b*vec[i],0);
- const similarity=Math.max(...model.references.map(dot));
- if(!(similarity>=model.cutoff))return {error:'无法可靠识别 · 图片与已知叶片差异较大，请确认作物种类和拍摄背景'};
- const z=model.weights.map((w,k)=>dot(w)+model.bias[k]);
- const exp=z.map(v=>Math.exp(v-Math.max(...z))),total=exp.reduce((a,b)=>a+b);
- const p=exp.map(v=>v/total);
- return Math.max(...p)>=model.minimum?{p}:{error:'无法可靠识别 · 模型评分不足，请换一张清晰的单叶照片'};
+ return Array.from(vec);
 }
 function reset(){
+ feedbackReset();
  for(const b of el("choices").children)b.setAttribute("aria-pressed","false");
  sequence++;ctx.clearRect(0,0,256,256);canvas.hidden=true;el('tip').hidden=false;
  el('scores').replaceChildren();el('file').value='';el('result').textContent=model?'等待选择照片':'模型尚未就绪';
@@ -46,9 +41,10 @@ el('examples').onclick=()=>{
 };
 el('file').onchange=e=>{
  const f=e.target.files[0];if(!f)return;
- reset();recognize(f,sequence);
+ reset();recognize(f,sequence,true);
 };
-async function recognize(f,token){
+async function recognize(f,token,local=false){
+ if(local)countUpload();
  if(!['image/jpeg','image/png'].includes(f.type)||f.size>8388608){el('result').textContent='请选择 8 MB 以内的 JPEG 或 PNG';return}
  try{
   const image=await createImageBitmap(f);
@@ -60,7 +56,7 @@ async function recognize(f,token){
   el('result').textContent='正在检查叶片…';
   await new Promise(resolve=>setTimeout(resolve,10));if(token!==sequence)return;
   let prediction;
-  try{prediction=classify()}catch{el('result').textContent='模型运行失败，请刷新页面重试';return}
+  try{const vec=extract(canvas);prediction=score(vec,activeHead());if(local)await offer(f,vec,prediction,token);if(token!==sequence)return}catch{el('result').textContent='模型运行失败，请刷新页面重试';return}
   const {p,error}=prediction;
   if(error){el('result').textContent=error;return}
   const best=Math.max(...p);
@@ -74,7 +70,7 @@ function activate(m){
  el('matrix').replaceChildren();el('choices').replaceChildren();
  const refused=m.confusion.reduce((n,r)=>n+r.at(-1),0);
  const correct=m.confusion.reduce((n,r,i)=>n+r[i],0);
- el('eval').textContent='留出 '+m.test+' 张 · 正确 '+correct+' · 错误 '+(m.test-refused-correct)+' · 拒识 '+refused;
+ el('eval').textContent='初始模型 · 留出 '+m.test+' 张 · 正确 '+correct+' · 错误 '+(m.test-refused-correct)+' · 拒识 '+refused;
  m.confusion.forEach((line,i)=>{
   const row=el('matrix').insertRow(),n=line.reduce((a,b)=>a+b,0);
   for(const v of [m.labels[i],n,line[i],line.at(-1),(100*line[i]/n).toFixed(1)+'%'])row.insertCell().textContent=v;
@@ -89,7 +85,7 @@ function activate(m){
   b.onclick=async()=>{
    reset();const token=sequence;b.setAttribute('aria-pressed','true');
    try{
-    const response=await fetch(img.src);
+    const response=await fetch(img.dataset.src);
     if(!response.ok)throw Error();
     const file=await response.blob();
     if(token===sequence)await recognize(file,token);
@@ -115,6 +111,7 @@ async function init(){
  await tf.setBackend('cpu');await tf.ready();
  const [net,head]=await Promise.all([tf.loadLayersModel('/vision/model.json'),fetch('/vision/head.json').then(r=>r.json())]);
  encoder=tf.model({inputs:net.inputs,outputs:net.getLayer('global_average_pooling2d_1').output});
+ await setupFeedback(head);
  activate(head);
 }
 init().catch(()=>{el('result').textContent='无法加载本地模型，请检查服务并刷新。'});
