@@ -97,3 +97,21 @@ python -m unittest -v test_lab test_training test_ewelink test_forecast
 数据来自上述 PlantVillage 彩色子集（CC BY-SA 3.0），图片只改名，索引、衍生模型沿用同一许可。原图链接见 static/leaf-examples/sources.txt。data/crop_sources.json 各列为缓存文件名、叶片分组、来源、Git blob 校验值、作物、状态、是否测试。仅采用成功下载且通过 SHA 校验的样本。选择规则为保留原番茄分组，新增类别按固定种子 606 打乱后每叶片取一张，每五张留出一张，个别资源下载不完整导致样本量不均。仅使用 496 张训练图拟合标准化与加权逻辑回归，C=0.05。125 张测试图中作物判对 105 张，作物与状态同时判对 95 张；小样本、受控背景下的结果不能替代田间验证。
 
 运行 python -m irrigation.crops /private/tmp/crops 重训（需安装 requirements-ml.txt，未缓存的照片需要联网）。离线运行 python -m unittest -v test_lab test_forecast test_training test_leaf test_crops test_ewelink 可复核分组、图库校验值和混淆矩阵。浏览器识别无需联网，上传图片不进入训练集。
+
+### 叶片页更新 · 画质检查和范围外拒识
+
+当前 /leaf.html 采用冻结 MobileNet V1 0.25（224 像素）和加权逻辑回归。旧版颜色特征模型仅用于离线比较。图片在浏览器本地处理。短边不足 128 像素、透明区域过大、亮度极端或中心细节不足时不推断；其余图片若与训练特征的最大余弦相似度低于训练集留一最近邻的第 5 百分位，或最高评分低于 0.65，页面不给分类。此方法不能保证区分所有非叶片、陌生作物和新病害。
+
+沿用 125 张留出图，在原训练集补入 90 张不同叶片的番茄样本，训练共 586 张。范围外测试另取 30 张草莓叶片，不参与拟合。索引分别见 data/vision_sources.json 和 data/unknown_sources.json。均来自 PlantVillage，图片及其衍生数据沿用 CC BY-SA 3.0。保留原四种作物 11 类。新增样本来自公开数据集，未取得实地拍摄训练集。
+
+复现需项目虚拟环境、requirements-ml.txt 和 Node.js。第一次补齐缓存需要联网。请使用专用缓存目录，不要提交图片缓存、RGB 或中间向量。
+
+```sh
+mkdir -p /tmp/leaf-training
+python -m irrigation.encode data/vision_sources.json /tmp/leaf-training /tmp/leaf-training/input.rgb
+node irrigation/embed.cjs /tmp/leaf-training/input.rgb /tmp/leaf-training/features.json
+python -m irrigation.vision /tmp/leaf-training/features.json
+python -m unittest -v test_vision test_lab test_training test_ewelink test_forecast test_leaf test_crops
+```
+
+离线测试 125 张，正确 87、错误 5、拒识 33。隔离 Chromium 浏览器复验正确 87、错误 4、拒识 34。两种路径的图像解码、缩放与质量判据不同。浏览器在 30 张草莓图片中拒识 28 张、误判 2 张。不能把已给出判断的正确率作为全部上传图片的准确率。
