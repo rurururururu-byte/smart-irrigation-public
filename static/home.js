@@ -22,20 +22,25 @@ const header=document.querySelector('header');
 header.firstElementChild.innerHTML='<h1 id="heading"></h1><span class="live">教学仿真</span>';
 const timeline=document.querySelector('.timeline');
 $('overview').innerHTML=`
- <div class="side left">
-  <section><h2>环境监测 <span id="region"></span></h2><div id="metrics"></div></section>
+ <div class="stage">
+  <div class="side left">
+   <section><h2>土壤含水率 <span id="region"></span></h2><div id="moisture"></div></section>
+   <section><h2>阀门状态 <small>仿真</small></h2><div id="valves"></div></section>
+   <section><h2>当前告警 <a id="center">全部记录 ↗</a></h2><div id="brief"></div></section>
+  </div>
+  <div id="campus"><div class="mapname">${icon('map')} 温室园区 <small>仿真示意</small></div><div id="pins"></div><div id="timebox"></div></div>
+  <div class="side right">
+   <section><h2>分区监测 <span id="focusZone"></span></h2><div id="metrics"></div></section>
+   <section><h2>智能决策 <a id="more">判断依据 ↗</a></h2><div id="summary"></div></section>
+   <section><h2>最近动作 <a id="eventLink">查看回放 ↗</a></h2><div id="recent"></div></section>
+  </div>
+ </div>
+ <div class="analytics">
   <section><h2>三区运行概况 <small>点击切换</small></h2><div id="zones"></div></section>
- </div>
- <div id="campus"><div class="mapname">${icon('map')} 温室园区 <small>仿真示意</small></div>
-  <div id="pins"></div><div id="timebox"></div>
- </div>
- <div class="side right">
-  <section><h2>智能决策 <a id="more">判断依据 ↗</a></h2><div id="summary"></div></section>
-  <section><h2>当前告警 <a id="center">全部记录 ↗</a></h2><div id="brief"></div></section>
- </div>
- <section class="water"><h2>灌溉用水 <small>单位 L</small></h2><div id="water"></div></section>
- <section class="curve"><h2><span id="trendTitle">分区墒情趋势</span> <small><i></i>体积含水率　<em></em>启动线</small></h2><div id="trend"></div></section>
- <section class="archive"><h2>历史监测与预测 <span id="sourceZone"></span></h2><div id="past"></div></section>`;
+  <section class="water"><h2>灌溉用水 <small>单位 L</small></h2><div id="water"></div></section>
+  <section class="curve"><h2><span id="trendTitle"></span><small><i></i>A　<i></i>B　<i></i>C　<em></em>启动线</small></h2><div id="trend"></div><small id="curveNote"></small></section>
+  <section class="archive"><h2>历史监测与预测 <span id="sourceZone"></span></h2><div id="past"></div></section>
+ </div>`;
 $('timebox').append(timeline);
 timeline.insertAdjacentHTML('beforebegin','<div class="ends"><span>00:00</span><span>24 小时回放</span><span>24:00</span></div>');
 $('reset').textContent='重置';
@@ -45,23 +50,60 @@ for(const key of keys){
  b.onclick=()=>{$('zone').value=key;$('zone').dispatchEvent(new Event('change'))};
  $('pins').append(b);
 }
+// Null readings break a line, including when the first sample is missing.
+function spark(series,id,mark=-1){
+ const values=series.flat().filter(Number.isFinite);
+ if(!values.length)return '';
+ const low=Math.min(...values),span=Math.max(.01,Math.max(...values)-low);
+ const colors=['#6fe5bd','#f6bd72'];
+ return `<svg class="spark" aria-hidden="true" viewBox="0 0 260 60" preserveAspectRatio="none">
+   <defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="#4ce6b1" stop-opacity=".4"/><stop offset="1" stop-color="#4ce6b1" stop-opacity=".01"/></linearGradient></defs>
+   ${series.map((points,index)=>{
+    let shapes='',part=[],cursor='';
+    function flush(){
+     if(!part.length)return;
+     const line=part.map(([x,y])=>x+','+y).join(' ');
+     if(!index)shapes+=`<polygon fill="url(#${id})" points="${part[0][0]},60 ${line} ${part.at(-1)[0]},60"/>`;
+     shapes+=`<polyline points="${line}" stroke="${colors[index]}" fill="none" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;
+     part=[];
+    }
+    points.forEach((v,i)=>{
+     if(!Number.isFinite(v)){flush();return}
+     const x=2+256*i/Math.max(1,points.length-1),y=53-46*(v-low)/span;
+     part.push([x,y]);
+     if(i===mark)cursor=`<path d="M${x} 0V60" stroke="#b4ffdf" stroke-dasharray="3 3"/><circle cx="${x}" cy="${y}" r="3" fill="#fff"/>`;
+    });
+    flush();return shapes+cursor;
+   }).join('')}</svg>`;
+}
 window.updateHome=({zones,bad,z,n,r,sum,status,pct,quality,headline,advice,url,time})=>{
  $('region').textContent=z+' 区 · '+time(r.t);
  const selected=zones[keys.indexOf(z)];
  const risk=bad.includes(selected);
- $('trendTitle').textContent=z+' 区墒情趋势';
+ $('trendTitle').textContent='三区墒情';
  $('sourceZone').textContent='帕尔马 · '+z+' 区';
  const reading=r.v==null?'缺测':pct(r.v);
  const delta=r.v==null?null:Math.round((r.v-r.limit)*10000)/100;
  const relative=delta===null?'暂无有效读数':delta===0?'达到启动线':(delta<0?'低于':'高于')+'启动线 '+Math.abs(delta).toFixed(2)+' 个百分点';
- const field=(key,label,value)=>`<div class="line">${icon(key)}${label}<b>${value}</b></div>`;
- $('metrics').innerHTML=`
-   <div class="heroReading"><div><small>体积含水率</small><strong>${reading}</strong></div>
-   <div class="ring" style="--level:${Math.min(100,Math.max(0,(r.v??0)*100))}%">${icon('drop')}</div></div>
-   <div class="relative">${r.quality==='有效'?relative:'读数待核验，暂停判断'}</div>
-   ${field('temp','模拟温度',r.temp==null?'缺测':r.temp+' °C')}
-   ${field('growth','生长阶段',r.stage)}
-   ${field('wave','读数质量',r.quality)}`;
+ $('focusZone').textContent=z+' 区';
+ $('curveNote').textContent='虚线为 '+z+' 区启动阈值 · 点击曲线定位回放';
+ const points=selected.rows.map(b=>b.v);
+ const valid=points.filter(Number.isFinite);
+ $('moisture').innerHTML=`<strong class="measure ${risk?'amber':''}">${reading}</strong>
+  <div class="relative">${r.quality==='有效'?relative:'读数待核验，暂停判断'}</div>
+  ${spark([points],'moistureFill',n)}
+  <div class="range"><span>全日最低 ${valid.length?pct(Math.min(...valid)):'—'}</span><span>最高 ${valid.length?pct(Math.max(...valid)):'—'}</span></div>`;
+ const open=zones.filter(x=>x.rows[n].active&&!x.rows[n].locked).length;
+ const locked=zones.filter(x=>x.rows[n].locked).length;
+ $('valves').innerHTML=`<div class="dial" style="--open:${open*120}deg;--locked:${locked*120}deg"><b>${open}<small> / 3</small></b></div>
+   <div class="counts"><span>模拟开启<b>${open}</b></span><span>已关闭<b>${3-open-locked}</b></span><span>待核验<b>${locked}</b></span></div>`;
+ const field=(key,label,value)=>`<div>${icon(key)}<span>${label}<b>${value}</b></span></div>`;
+ $('metrics').innerHTML=field('temp','温度',r.temp==null?'缺测':r.temp+' °C')+field('growth','生长阶段',r.stage)+field('drop','启动阈值',pct(r.limit))+field('wave','读数质量',r.quality);
+ $('eventLink').href=url('/lab.html');
+ const actions=zones.flatMap((x,i)=>x.rows.slice(0,n+1).filter(b=>b.action!=='保持').map(b=>({...b,key:keys[i]})))
+   .sort((a,b)=>b.t-a.t).slice(0,3);
+ $('recent').innerHTML=actions.map(b=>`<a href="${url('/lab.html',{zone:b.key,step:b.t/10})}"><time>${time(b.t)}</time><span>${b.key} 区 · ${b.action}</span><small>${b.action==='未知'?'待核验':b.action==='关闭'?b.litres+' L':'模拟'}</small></a>`).join('')||'<small>截至 '+time(r.t)+' 暂无阀门动作</small>';
+ if(actions.length<3)$('recent').insertAdjacentHTML('beforeend','<div class="rule">截至 '+time(r.t)+'<span>共 '+actions.length+' 次动作</span></div>');
  $('zones').innerHTML=zones.map((x,i)=>{
    const b=x.rows[n],k=keys[i],pin=$('pin'+k);
    pin.setAttribute('aria-pressed',z===k);
@@ -72,9 +114,8 @@ window.updateHome=({zones,bad,z,n,r,sum,status,pct,quality,headline,advice,url,t
      <b>${k} 区</b><span>${pct(b.v)}</span><small class="${bad.includes(x)?'amber':b.active?'mint':''}">${state}</small></a>`;
  }).join('');
  $('summary').innerHTML=`<h3 class="${risk?'amber':'mint'}">${icon('valve')}${headline}</h3>
-   <p>${advice}</p><div class="pair"><div>启动阈值<b>${pct(r.limit)}</b></div>
-   <div>连续低墒<b>${r.count} 次</b></div></div>
-   <div class="rule">启动条件<span>连续 3 次低于阈值</span></div>`;
+   <p>${advice}</p><div class="rule">连续低墒 <span>${r.count} 次</span></div>
+   <div class="ticks" aria-label="连续三次低于启动阈值触发">${[1,2,3].map(i=>'<i class="'+(r.count>=i?'met':'')+'"></i>').join('')}</div>`;
  $('brief').innerHTML=bad.length?bad.map(x=>{
    const key=x.id.split('/')[1],row=x.rows[n];
    return `<a class="notice amber" href="${url('/decision.html',{zone:key})}">${icon('alert')}<div><b>${key} 区 · ${quality(row)}</b><small>${time(row.t)} · ${row.reason}</small></div></a>
@@ -95,12 +136,13 @@ $('zones').onclick=e=>{
  $('pin'+link.dataset.zone).click();
  $('zones').querySelector('[aria-current=true]').focus({preventScroll:true});
 };
-window.showPast=(z,h,b,m)=>{
+window.showPast=(z,h,b,m,x)=>{
  const predicted=m.predicted.at(-1);
  $('past').innerHTML=`<small>${h[0]}　土温 ${b.points.at(-1)[1].toFixed(2)} °C</small>
    <div class="pair"><div>实测湿度<b>${h[1].toFixed(2)} <small>%RH</small></b></div>
    <div>同期预测<b>${predicted.toFixed(2)} <small>%RH</small></b></div></div>
-   <div class="rule">${m.name}<span>MAE ${m.mae.toFixed(4)}</span></div>
+   ${spark([x.actual,m.predicted],'pastFill')}
+   <div class="rule" title="测试期平均绝对误差">${m.name}<span>MAE ${m.mae.toFixed(4)}</span></div>
    <div class="pastLinks"><a href="/history.html?zone=${z}">历史曲线 ↗</a><a href="/training.html?zone=${z}">模型对照 ↗</a></div>`;
 };
 })();

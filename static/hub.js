@@ -43,7 +43,7 @@ async function past(z){
  const [a,b,models]=await Promise.all(['soil','soil_c'].map(m=>load('/api/history?zone='+z+'&metric='+m)).concat(load('/forecast.json')));
  if(lastZone!==z)return;
  const x=models.find(r=>r.zone===z),m=x.models[x.selected],h=a.points.at(-1);
- window.showPast(z,h,b,m);
+ window.showPast(z,h,b,m,x);
  }catch{if(lastZone===z)$('past').textContent='历史数据暂不可用，请检查历史库和离线模型。'}
 }
 function render(){
@@ -63,7 +63,19 @@ function render(){
  if(lastZone!==z)past(z);
  const zones=[...'ABC'].map(k=>get(f,k,p)),bad=zones.filter(x=>abnormal(x.rows[n]));
  window.updateHome({zones,bad,z,n,r,sum,status,pct,quality,headline,advice,url,time});
- chart.setOption({animation:false,textStyle:{color:'#9ababb'},grid:{left:42,right:22,top:17,bottom:30},tooltip:{trigger:'axis'},xAxis:{type:'category',data:run.rows.map(b=>time(b.t)),axisLabel:{interval:35,hideOverlap:true}},yAxis:{type:'value',scale:true,splitLine:{lineStyle:{color:'#244047'}},axisLabel:{formatter:'{value}%'}},series:['v','limit'].map((key,i)=>({type:'line',showSymbol:false,name:i?'启动线':'墒情',data:run.rows.map(b=>b[key]==null?null:+(100*b[key]).toFixed(2)),color:i?'#f1b669':'#55efc2',lineStyle:{type:i?'dashed':'solid'},areaStyle:i?undefined:{opacity:.19},markLine:i?undefined:{symbol:'none',label:{show:false},data:[{xAxis:n}]}}))});
+ const series=zones.map((item,i)=>{
+   const key='ABC'[i],active=key===z;
+   return {type:'line',showSymbol:false,name:key+' 区',color:['#55efc2','#77baff','#d6acee'][i],
+     data:item.rows.map(b=>b.v==null?null:+(100*b.v).toFixed(2)),
+     lineStyle:{width:active?2:1.3,opacity:active?1:.78},areaStyle:{opacity:active ? .12 : 0}};
+ });
+ series.push({type:'line',showSymbol:false,name:z+' 区启动线',color:'#f1b669',
+   data:run.rows.map(b=>+(100*b.limit).toFixed(2)),lineStyle:{type:'dashed',width:1.4},
+   markLine:{symbol:'none',label:{show:false},data:[{xAxis:n}]}});
+ chart.setOption({animation:false,textStyle:{color:'#9ababb'},grid:{left:40,right:20,top:12,bottom:25},
+   tooltip:{trigger:'axis',confine:true,valueFormatter:v=>v==null?'缺测':v+'%'},
+   xAxis:{type:'category',data:run.rows.map(b=>time(b.t)),axisLabel:{interval:71,hideOverlap:true}},
+   yAxis:{type:'value',scale:true,splitNumber:3,splitLine:{lineStyle:{color:'#244047'}},axisLabel:{formatter:'{value}%'}},series});
  }else if(page==='decision'){
  $('details').innerHTML='<small>'+z+' 区 · '+time(r.t)+' · '+r.stage+' · '+status(r)+'</small><h3>'+headline+'</h3><p>'+advice+'</p>'+table(['判断环节','当前证据','规则'],[['安全检查',quality(r),'异常优先处理，回执未知时锁定'],['启动条件',pct(r.v)+' / 启动线 '+pct(r.limit),'连续 3 次严格低于启动线'],['连续计数',r.count+' 次','每 10 分钟采样一次'],['停止条件',r.reason,'达到 28% 或满 '+(p==='短脉冲'?10:20)+' 分钟，异常保护优先']])+'<p>建议来自当前仿真记录。历史预测仅供巡检，不参与阀门控制。</p>';
  $('compare').innerHTML=table(['策略','确认量','低于 18%','回执未知','期末墒情'],[...$('policy').options].map(o=>{const x=get(f,z,o.value);return [o.value+(o.value===p?' · 当前':''),x.litres+' L',x.deficit_min+' 分钟',x.unknown+' 次',x.end_pct+'%']}));
