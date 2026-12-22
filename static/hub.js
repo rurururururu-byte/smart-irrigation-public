@@ -91,7 +91,7 @@ load('/lab.json?v=drift1').then(d=>{
  $('step').value=/^\d+$/.test(query.get('step'))?query.get('step'):2;
  $('content').hidden=false;
  if(page==='overview'){
- chart=echarts.init($('trend'));window.addEventListener('resize',()=>chart.resize());
+ chart=echarts.init($('trend'));new ResizeObserver(()=>chart.resize()).observe($('trend'));
  chart.getZr().on('click',e=>{const pt=[e.offsetX,e.offsetY];if(chart.containPixel('grid',pt))seek(chart.convertFromPixel({seriesIndex:0},pt)[0])});
  }
  for(const sel of document.querySelectorAll('select'))sel.onchange=()=>seek($('step').value);

@@ -65,3 +65,73 @@ h3{font-size:17px;margin:15px 0 8px}#summary p{min-height:42px;margin:8px 0 12px
  #summary p{margin:5px 0}.pastLinks{margin-top:5px}
 }
 @media(max-width:1170px) and (min-width:961px){.ag-links a{padding-block:7px}}
+
+/* 首页各卡片共用标题基线，底部操作与相邻卡片对齐。 */
+#overview{grid-template-columns:minmax(242px,22fr) minmax(0,56fr) minmax(254px,22fr)}
+.side{grid-template-rows:1.31fr 1fr}
+#overview section:not(.timeline){display:flex;flex-direction:column}
+#overview h2{font-weight:600;line-height:24px;flex-wrap:nowrap}
+#metrics,#zones,#brief,#summary,#past,#water{display:flex;flex-direction:column;justify-content:space-between;flex:1;gap:5px}
+.heroReading,.rule,.legend{display:flex;align-items:center;justify-content:space-between}
+.heroReading strong{display:block;font:600 clamp(26px,2.2vw,38px)/1.15 system-ui;color:var(--mint);letter-spacing:-.03em}
+.heroReading .ring{width:54px;height:54px}
+.ring svg{color:var(--mint);padding:11px}
+.relative{color:#b8d9d5;font-size:12px;padding-bottom:7px;border-bottom:1px solid #274448}
+.line,.meter,#summary p,#summary h3,#past .pair,.notice,.pastLinks{margin:0}
+.line b,.pair b{font-variant-numeric:tabular-nums}
+.line{margin-block:1px}
+#zones{justify-content:space-evenly}
+.zoneRow{display:grid;grid-template-columns:25% 33% 42%;padding:7px 8px;border:1px solid transparent;border-radius:7px;color:#c7dcda}
+.zoneRow[aria-current=true],.zoneRow:hover{background:#1c4947;border-color:#31645e;color:#eafffc;text-decoration:none}
+.zoneRow[aria-current=true] b,.line svg{color:var(--mint)}
+.zoneRow small{font-size:12px}
+#summary h3{font-size:clamp(15px,1.18vw,20px);line-height:1.45}
+#summary p{min-height:0;color:#c0d4d5}
+.pair,#past .pair{padding:9px 3px;border:1px solid #204248;background:#092125}
+.rule{font-size:12px;color:var(--dim)}.rule span{color:#d8e9e8}
+.notice{gap:12px;flex:1}.notice svg{padding:9px;width:44px;height:44px;background:#133f39;border-radius:50%}
+.notice.amber svg{background:#493725}
+.notice small{display:block;margin-top:3px;font-size:12px;font-weight:400}
+.try,.pastLinks{border-top:1px solid #274448;padding:9px 0 2px}
+.try{color:#99e1d0}
+#water .meter{display:grid;grid-template-columns:33px 1fr 70px;gap:5px}
+.meter span{text-align:right;color:#def0ee;font-variant-numeric:tabular-nums}
+.meter div{position:relative;height:8px;background:#1c373c}
+.meter i{position:absolute;left:0;top:0;transition:width .28s}
+.meter i:first-child{background:#46747c}
+.legend,.legend small{font-size:11px;color:var(--dim)}
+.legend span:before{content:'';display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:5px;background:var(--mint)}
+.legend span+span:before{background:#46747c}
+#past b{font-size:17px}#past b small{font-size:11px;color:#a6c6c3}
+#past .pair>div:last-child b{color:var(--mint)}
+.curve h2 small{white-space:nowrap}
+#trend{flex:1;min-height:150px}
+@media(min-width:961px){
+ #overview{grid-template-rows:minmax(clamp(416px,51vh,660px),auto) minmax(clamp(216px,26vh,310px),auto)}
+ #campus{min-height:0}
+}
+@media(min-width:961px) and (max-width:1170px){
+ #overview{grid-template-columns:224px minmax(0,1fr) 232px}
+ #overview section:not(.timeline){padding:12px}
+}
+@media(min-width:961px) and (max-height:830px){
+ #overview{grid-template-rows:minmax(374px,auto) minmax(195px,auto)}
+ #overview section:not(.timeline){padding:9px 14px}
+ #metrics,#zones,#brief,#summary,#past,#water{gap:3px}
+ .heroReading .ring{width:46px;height:46px}.ring svg{width:39px;height:39px;padding:9px}
+ .relative,.try,.pastLinks{padding-block:3px}.line{margin:0}.zoneRow{padding:4px 6px}
+ .pair,#past .pair{padding:4px 2px}.heroReading strong{font-size:25px}
+ #trend{min-height:135px}
+}
+@media(max-width:960px){
+ #overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #metrics,#zones,#brief,#summary,#past,#water{gap:10px}
+ .side{grid-template-rows:auto auto}
+ #trend{min-height:190px}
+}
+@media(max-width:620px){
+ #overview .curve{order:1}
+ .curve h2 small{font-size:10px}.curve h2{font-size:14px}
+ .curve i,.curve em{width:10px}
+ .notice{padding:6px 0}
+}
