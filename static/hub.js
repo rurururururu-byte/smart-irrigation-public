@@ -43,7 +43,7 @@ async function past(z){
  const [a,b,models]=await Promise.all(['soil','soil_c'].map(m=>load('/api/history?zone='+z+'&metric='+m)).concat(load('/forecast.json')));
  if(lastZone!==z)return;
  const x=models.find(r=>r.zone===z),m=x.models[x.selected],h=a.points.at(-1);
- $('past').innerHTML=z+' 区 · '+h[0]+'　湿度 '+h[1].toFixed(2)+' %RH　土温 '+b.points.at(-1)[1].toFixed(2)+' °C　<a href="/history.html?zone='+z+'">历史曲线 →</a><br>测试期末预测 '+m.predicted.at(-1).toFixed(2)+' %RH　'+m.name+' · 测试 MAE '+m.mae.toFixed(4)+'　<a href="/training.html?zone='+z+'">模型对照 →</a><br><small>历史评估仅供巡检参考，%RH 不参与仿真阈值判断。</small>';
+ window.showPast(z,h,b,m);
  }catch{if(lastZone===z)$('past').textContent='历史数据暂不可用，请检查历史库和离线模型。'}
 }
 function render(){
@@ -62,11 +62,8 @@ function render(){
  if(page==='overview'){
  if(lastZone!==z)past(z);
  const zones=[...'ABC'].map(k=>get(f,k,p)),bad=zones.filter(x=>abnormal(x.rows[n]));
- $('metrics').innerHTML=[['土壤体积含水率',pct(r.v),z+' 区 · '+quality(r)],['模拟温度',r.temp==null?'缺测':r.temp+' °C',r.stage],['三区累计确认水量',zones.reduce((a,x)=>a+sum(x),0)+' L','截至 '+time(r.t)+' · 未知量除外'],['当前异常分区',bad.length+' / 3',f+'场景 · '+p]].map(([k,v,t])=>'<div class="card"><small>'+k+'</small><b>'+v+'</b><small>'+t+'</small></div>').join('');
- $('summary').innerHTML='<h3>'+headline+'</h3><p>'+r.reason+' · '+status(r)+'</p><p>启动线 '+pct(r.limit)+'　连续低墒 '+r.count+' 次</p><p>'+advice+'</p>';
- $('zones').innerHTML=table(['分区','墒情','状态','质量','累计确认'],zones.map((x,i)=>{const b=x.rows[n],k='ABC'[i];return ['<a href="'+url('/',{zone:k})+'">'+k+' 区 ↗</a>',pct(b.v),status(b),quality(b),sum(x)+' L']}));
- $('brief').innerHTML=bad.map(x=>'<p class="warn">'+x.id.split('/')[1]+' 区 · '+x.rows[n].reason+'</p>').join('')||'<p>此刻三区均无异常。</p><a href="'+url('/',{fault:'漂移',zone:'A',step:4})+'">演示 A 区漂移告警 →</a>';
- chart.setOption({animation:false,grid:{left:42,right:22,top:17,bottom:30},tooltip:{trigger:'axis'},xAxis:{type:'category',data:run.rows.map(b=>time(b.t)),axisLabel:{interval:35,hideOverlap:true}},yAxis:{type:'value',scale:true},series:['v','limit'].map((key,i)=>({type:'line',showSymbol:false,name:i?'启动线':'墒情',data:run.rows.map(b=>b[key]==null?null:+(100*b[key]).toFixed(2)),color:i?'#cd7c2b':'#137c68',lineStyle:{type:i?'dashed':'solid'},areaStyle:i?undefined:{opacity:.09},markLine:i?undefined:{symbol:'none',label:{show:false},data:[{xAxis:n}]}}))});
+ window.updateHome({zones,bad,z,n,r,sum,status,pct,quality,headline,advice,url,time});
+ chart.setOption({animation:false,textStyle:{color:'#9ababb'},grid:{left:42,right:22,top:17,bottom:30},tooltip:{trigger:'axis'},xAxis:{type:'category',data:run.rows.map(b=>time(b.t)),axisLabel:{interval:35,hideOverlap:true}},yAxis:{type:'value',scale:true,splitLine:{lineStyle:{color:'#244047'}},axisLabel:{formatter:'{value}%'}},series:['v','limit'].map((key,i)=>({type:'line',showSymbol:false,name:i?'启动线':'墒情',data:run.rows.map(b=>b[key]==null?null:+(100*b[key]).toFixed(2)),color:i?'#f1b669':'#55efc2',lineStyle:{type:i?'dashed':'solid'},areaStyle:i?undefined:{opacity:.19},markLine:i?undefined:{symbol:'none',label:{show:false},data:[{xAxis:n}]}}))});
  }else if(page==='decision'){
  $('details').innerHTML='<small>'+z+' 区 · '+time(r.t)+' · '+r.stage+' · '+status(r)+'</small><h3>'+headline+'</h3><p>'+advice+'</p>'+table(['判断环节','当前证据','规则'],[['安全检查',quality(r),'异常优先处理，回执未知时锁定'],['启动条件',pct(r.v)+' / 启动线 '+pct(r.limit),'连续 3 次严格低于启动线'],['连续计数',r.count+' 次','每 10 分钟采样一次'],['停止条件',r.reason,'达到 28% 或满 '+(p==='短脉冲'?10:20)+' 分钟，异常保护优先']])+'<p>建议来自当前仿真记录。历史预测仅供巡检，不参与阀门控制。</p>';
  $('compare').innerHTML=table(['策略','确认量','低于 18%','回执未知','期末墒情'],[...$('policy').options].map(o=>{const x=get(f,z,o.value);return [o.value+(o.value===p?' · 当前':''),x.litres+' L',x.deficit_min+' 分钟',x.unknown+' 次',x.end_pct+'%']}));
