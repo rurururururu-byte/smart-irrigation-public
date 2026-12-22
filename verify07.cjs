@@ -19,6 +19,18 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await p.locator('#trace button').first().click();assert.equal(await p.inputValue('#step'),'2');await shot('04-灌溉核算');
  await p.selectOption('#fault','回执超时');await p.locator('#trace button').first().click();assert.match(await p.innerText('#event'),/锁定/);await shot('05-超时锁定');
  await p.selectOption('#fault','缺测');await p.locator('#trace button').first().click();assert.match(await p.innerText('#event'),/缺测/);await shot('06-缺测隔离');
+ await p.selectOption('#fault','漂移');
+ await p.locator('#trace button',{hasText:'00:40'}).click();
+ assert.match(await p.innerText('#event'),/疑似漂移/);
+ assert.match(await p.innerText('#offset'),/\+1.80/);
+ await shot('09-疑似漂移');
+ await p.locator('#trace button',{hasText:'01:00'}).click();
+ assert.match(await p.innerText('#event'),/恢复观察/);
+ await p.locator('#trace button',{hasText:'01:10'}).click();
+ assert.match(await p.innerText('#event'),/连续低墒 1 次/);
+ await p.locator('#trace button',{hasText:'01:30'}).click();
+ assert.match(await p.innerText('#event'),/阀门开启/);
+ await shot('10-恢复后重开');
  await move('叶片识别');await p.click('#examples');await p.locator('#choices button').nth(1).click();await p.waitForSelector('#scores progress');console.log(await p.innerText('#scores'));await shot('07-识别候选');
  await move('设备查询');
  if(process.argv[3]!=='8055'){

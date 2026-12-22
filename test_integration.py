@@ -35,7 +35,7 @@ class Integration(unittest.TestCase):
             summary('missing')
 
     def test_protection(self):
-        for value, fault in [(1.2,'正常'),(.18,'漂移'),(None,'正常')]:
+        for value, fault in [(1.2,'正常'),(.7,'正常'),(None,'正常')]:
             v = Valve()
             for t in [0,10,20]:
                 v.tick(t,.18,22,.20)

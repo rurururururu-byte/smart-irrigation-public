@@ -5,6 +5,7 @@ import sqlite3
 import time
 import tracemalloc
 from pathlib import Path
+from .drift import Drift
 
 ROOT = Path(__file__).resolve().parents[1]
 CFG = json.loads((ROOT/'config.json').read_text())
@@ -22,7 +23,8 @@ def threshold(zone, stage, strategy):
 
 
 class Valve:
-    def __init__(self, pulse=False):
+    def __init__(self, pulse=False, paired=False):
+        self.drift = Drift() if paired else None
         self.max_minutes = min(10 if pulse else 30, CFG['max_min'])
         self.start = None
         self.low = 0
@@ -31,7 +33,7 @@ class Valve:
         self.ledger = {}
         self.locked = False
 
-    def tick(self, t, value, temp, limit, fault='正常', final=False):
+    def tick(self, t, value, temp, limit, fault='正常', final=False, reference=None):
         if t in self.ledger:
             return self.ledger[t]
         if self.last is not None and t < self.last:
@@ -49,8 +51,11 @@ class Valve:
             quality = '采样中断'
         elif self.previous is not None and abs(value-self.previous) > .15:
             quality = '跳变'
-        elif fault == '漂移':
-            quality = '模拟漂移告警'
+        if self.drift:
+            valid = quality == '有效' and fault not in ('断电','离线')
+            delta, status = self.drift.check(value, reference, valid)
+            if quality == '有效' and valid:
+                quality = status
         self.previous = value if quality == '有效' else None
         blocked = quality != '有效' or fault in ('离线','断电') or temp < 2
         self.low = self.low+1 if not blocked and value < limit else 0
@@ -90,6 +95,8 @@ class Valve:
                    minutes=minutes, active=self.start is not None, locked=self.locked)
         if action != '保持':
             self.low = 0
+        if self.drift:
+            row.update(reference=reference, delta=delta)
         self.ledger[t] = row
         return row
 
@@ -97,7 +104,7 @@ class Valve:
 def scenario(zone, strategy, fault):
     if CFG['step_min'] != 10 or CFG['max_min'] != 20 or CFG['count'] != 3:
         raise ValueError('教学场景固定使用 10 分钟步长、20 分钟上限、3 次连续采样')
-    valve = Valve(strategy == '短脉冲')
+    valve = Valve(strategy == '短脉冲', paired=True)
     state = [.19,.225,.245]['ABC'.index(zone)]
     rows = []
     for i in range(145):
@@ -109,9 +116,12 @@ def scenario(zone, strategy, fault):
             elif fault not in ('回执超时','重复回执') and 2 <= i <= 5:
                 event = fault
         value = {'缺测':None,'突变':.9}.get(event,state)
+        # Only the signal generator knows the injected drift.
+        if event == '漂移':
+            value = round(state + (i-1)*.006, 5)
         temp = 1 if event=='低温' else 22
         limit = threshold(zone,stage,strategy)
-        row = valve.tick(i*10,value,temp,limit,event,final=i==144)
+        row = valve.tick(i*10,value,temp,limit,'正常' if event=='漂移' else event,final=i==144,reference=state)
         row.update(stage=stage,actual=state,fault=event)
         rows.append(row)
         # Teaching bucket: 500 L equivalent volume, identical external loss in both runs.
