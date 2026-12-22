@@ -6,13 +6,14 @@ const fields={
 for(const [key,[name]] of Object.entries(fields)) $('metric').add(new Option(name,key))
 const chart=echarts.init($('chart'))
 const buttons=[...$('zones').children]
-let zone='A', generation=0
+let zone=farmZone, generation=0
 buttons.forEach(b=>b.onclick=()=>{zone=b.textContent[0];load()})
 $('metric').onchange=$('day').onchange=load
 $('all').onclick=()=>{$('day').value=''; load()}
 window.onresize=()=>chart.resize()
 const fmt=v=>Number(v.toFixed(3)).toLocaleString('zh-CN',{maximumFractionDigits:3})
 async function load(){
+ chooseZone(zone)
  const token=++generation, metric=$('metric').value,day=$('day').value
  const meter=metric==='meter', [name,unit]=fields[metric]
  buttons.forEach(b=>b.setAttribute('aria-pressed',b.textContent[0]===zone))

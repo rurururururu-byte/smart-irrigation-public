@@ -1,5 +1,35 @@
 # 智能农业环境监测与灌溉决策 · V0.1
 
+## 提交07 · 可运行原型 V0.1
+
+在工程根目录使用 Python 3.9（复验版本 3.9.6）。首次安装依赖需联网。已有虚拟环境可直接激活。请在交付副本中重建演示数据，避免覆盖正在使用的实验库。
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt -r requirements-ml.txt
+python -m pip check
+python fetch_parma.py
+python -m irrigation.replay
+python -m irrigation.lab
+python -m unittest discover -v
+python -m uvicorn irrigation.api:app --host 127.0.0.1 --port 8055 --no-access-log
+```
+
+打开 http://127.0.0.1:8055/ 。若原服务占用该端口，先复用原服务；其他端口仅适合离线模块，云端入口会拒绝请求。原始数据、前端资源、预测和叶片模型均随包提供。仅重训次日预测时运行 python -m irrigation.forecast。下文旧阶段训练规模和效果仅供比较，叶片使用 V2.0，四作物十一类、训练 1567 张，固定图库 125 张。
+
+从历史监测选择 C 区水表，切换到墒情预测和分区回放，区域跟随导航。回放切回 A 区，查看采样、事件编号与模拟开关回执。进入灌溉实验室选择回执超时或缺测，点事件表时间定位对应曲线。跨页仅传区域字母，不传实测值。历史湿度 %RH 不直接套用仿真 %VWC 阈值。叶片照片本机处理。设备查询仅在获得授权后读取，不控制硬件。管理员远程授权独立试验不在本次交付范围。
+
+浏览器自动复验可选，需本机 Node、Playwright 与兼容的 Chromium。保持服务在 8055，另开终端执行下列命令。请把路径换成实际可执行文件，截图目录须预先创建。
+
+```sh
+mkdir -p screenshots
+node verify07.cjs /path/to/chromium 8055 screenshots
+```
+
+
+## 历史阶段说明与复现实验
+
 
 [历史看板](http://127.0.0.1:8055/) 展示帕尔马 77 天实测记录，[模拟回放](http://127.0.0.1:8055/demo.html) 用T02-A 合成数据验证分区灌溉。历史看板和模拟回放只使用本地 SQLite，安装依赖后可离线运行。易微联查询单独联网，不会驱动阀门或改写两套本地数据。
 

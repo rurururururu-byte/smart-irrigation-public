@@ -1,14 +1,16 @@
 <!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>温室灌溉回放</title>
 <style>
-body{background:#f3f5ed;color:#173e35;font:16px system-ui;margin:7vh auto;padding:0 5%;max-width:980px}
+body{background:#f3f5ed;color:#173e35;font:16px system-ui;margin:3vh auto;padding:0 5%;max-width:980px}
 small{letter-spacing:2px}section{background:white;padding:24px;border-radius:18px;margin-top:22px}
 button{border:0;background:#edf2e9;color:inherit;padding:10px 22px;border-radius:20px;cursor:pointer}
 button[aria-pressed=true]{background:#185344;color:white}#chart{height:340px}p{line-height:1.7}
 </style>
-<a href="/" style="float:right;color:inherit">返回历史看板</a><small>温室监测　/　T02-A　·　离线仿真</small><h1>分区灌溉回放</h1>
+<body><link rel="stylesheet" href="/workspace.css"><script src="/workspace.js"></script><small>温室监测　/　T02-A　·　离线仿真</small><h1>分区灌溉回放</h1>
 <section><nav><button>A 区</button> <button>B 区</button> <button>C 区</button></nav>
 <h3>土壤体积含水率 · m³/m³</h3><div id="chart"></div><p id="detail"></p></section>
+<section><h3>采样与回执核对</h3><p id="receipts" style="overflow-wrap:anywhere"></p>
+<div style="overflow:auto"><table style="width:100%;text-align:left;white-space:nowrap;line-height:2"><thead><tr><th>时间</th><th>体积含水率</th><th>土温</th><th>样本质量</th><th>模拟回执</th></tr></thead><tbody id="samples"></tbody></table></div></section>
 <p id="note"></p>
 <script src="echarts.min.js"></script><script>
 const chart=echarts.init(document.querySelector('#chart'))
@@ -18,18 +20,34 @@ async function init(){
  const buttons=[...document.querySelectorAll('button')]
  const data=await Promise.all(buttons.map(async b=>
    (await fetch('/api/samples?metric=moisture&zone='+b.textContent[0])).json()))
+ const temperatures=await Promise.all(buttons.map(async b=>
+   (await fetch('/api/samples?metric=soil_c&zone='+b.textContent[0])).json()))
  buttons.forEach((b,i)=>b.onclick=()=>{
    buttons.forEach(x=>x.setAttribute('aria-pressed',x===b))
    const zone=b.textContent[0], rows=data[i], times=rows.map(r=>r.ts.slice(11,16))
+   chooseZone(zone)
    const event=summary.events.find(e=>e.zone===zone)
    document.querySelector('#detail').textContent=event?
      event.start.slice(11,16)+' 开阀　→　'+event.end.slice(11,16)+' 关阀　·　模拟用水 '+event.volume_l+' L':'本区未触发灌溉　·　0 L'
+   const tbody=document.querySelector('#samples')
+   tbody.replaceChildren()
+   const temps=new Map(temperatures[i].map(t=>[t.ts,t]))
+   const commands=summary.commands.filter(c=>c.zone===zone)
+   document.querySelector('#receipts').textContent=event?'事件编号 '+event.event:'当前区域无已结算事件'
+   for(const r of rows){
+     const tr=tbody.insertRow(),temp=temps.get(r.ts),cmd=commands.find(c=>c.sent_at===r.ts)
+     const receipt=cmd?(cmd.action==='open'?'开阀':'关阀')+(cmd.status==='confirmed'?'已确认':'待核对'):'—'
+     for(const v of [r.ts.slice(11,16),r.value===null?'缺测':(100*r.value).toFixed(1)+'%',
+       temp?.value==null?'缺测':temp.value+' °C',r.quality==='ok'&&temp?.quality==='ok'?'正常':'需核查',receipt])
+       tr.insertCell().textContent=v
+     if(cmd)tr.lastChild.title=cmd.id
+   }
    chart.setOption({animation:false,tooltip:{trigger:'axis'},grid:{left:48,right:42},
      xAxis:{type:'category',data:times},yAxis:{min:0.15,max:0.32},
      series:[{type:'line',color:'#147960',symbolSize:10,data:rows.map(r=>r.value),
        markArea:{itemStyle:{color:'#e1f2df'},data:event?[[{name:'模拟灌溉',xAxis:event.start.slice(11,16)},{xAxis:event.end.slice(11,16)}]]:[]}}]},true)
  })
- buttons[0].click()
+ buttons['ABC'.indexOf(farmZone)].click()
  document.querySelector('#note').textContent='三区合计 '+summary.total_l+' L　·　异常读数 '+summary.issues.length+' 条　·　合成样本，仅用于流程验证'
 }
 init().catch(()=>document.querySelector('#note').textContent='数据加载失败，请先运行离线回放。')
