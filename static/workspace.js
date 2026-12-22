@@ -1,7 +1,10 @@
-// Carry only the zone label between modules. Observations and simulated values stay separate.
+// History and simulation share only the zone label. Observations and simulated values stay separate.
 (() => {
   const pages = [
-    ['/', '历史监测', '帕尔马 · 历史实测'],
+    ['/', '综合驾驶舱', '三区总览 · 教学仿真'],
+    ['/decision.html', '智能决策建议', '规则解释 · 不执行控制'],
+    ['/alerts.html', '异常告警中心', '事件追踪 · 仿真'],
+    ['/history.html', '历史监测', '帕尔马 · 历史实测'],
     ['/training.html', '墒情预测', '帕尔马 · 离线评估'],
     ['/demo.html', '分区回放', 'T02-A · 模拟事件'],
     ['/lab.html', '灌溉实验室', '24 小时仿真 · 无硬件控制'],

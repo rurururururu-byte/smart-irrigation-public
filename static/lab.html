@@ -19,6 +19,8 @@ function stop(){clearInterval(timer);timer=null;el('play').textContent='开始�
 function offset(x){return x==null?'—':(x>0?'+':'')+(x*100).toFixed(2)}
 function frame(){
  const n=+el('step').value,r=rows[n];
+ const q=new URLSearchParams({zone:farmZone,policy:el('policy').value,fault:el('fault').value,step:n});
+ document.querySelectorAll('.ag-links a').forEach(a=>{if(['/','/decision.html','/alerts.html'].includes(a.pathname))a.search=q});
  el('drift').hidden=el('fault').value!=='漂移';
  el('offset').textContent='参考 '+(r.reference*100).toFixed(2)+'%　偏差 '+offset(r.delta)+' 个百分点　'+r.quality;
  el('event').textContent=[time(r.t),r.stage,r.quality,r.action,'启动线 '+(100*r.limit).toFixed(1)+'%','测值 '+(r.v===null?'缺测':(r.v*100).toFixed(2)+'%'),'连续低墒 '+r.count+' 次',r.locked?'锁定待查':r.active?'阀门开启':'阀门关闭',r.reason].join('　');
@@ -56,6 +58,9 @@ function show(){
 }
 fetch('/lab.json?v=drift1').then(r=>r.json()).then(d=>{
  data=d;el('zone').value=farmZone;for(const f of new Set(d.map(x=>x.id.split('/')[0])))el('fault').add(new Option(f,f));
+ const query=new URLSearchParams(location.search);
+ for(const key of ['policy','fault'])if([...el(key).options].some(o=>o.value===query.get(key)))el(key).value=query.get(key);
+ if(query.has('step'))el('step').value=query.get('step');
  for(const id of ['zone','policy','fault'])el(id).onchange=show;
  el('step').oninput=frame;el('reset').onclick=()=>{stop();el('step').value=0;frame()};
  el('play').disabled=false;el('play').onclick=()=>{if(timer)return stop();if(+el('step').value===144)el('step').value=0;el('play').textContent='暂停';timer=setInterval(()=>{el('step').stepUp();frame();if(+el('step').value===144)stop()},300)};
