@@ -1,5 +1,11 @@
 # 智能农业环境监测与灌溉决策 · V0.1
 
+[打开在线原型](https://rurururururu-byte.github.io/smart-irrigation-public/)　·　[体验智能灌溉](https://rurururururu-byte.github.io/smart-irrigation-public/decision.html)
+
+在线版使用公开历史数据与浏览器模拟。可选择示范区、查看曲线、启动模拟灌溉并停灌核对记录。刷新或离开灌溉页会重置模拟。页面不连接真实设备，不需要账号或密码。叶片识别在浏览器内运行，请使用示例图片体验。
+
+发布使用独立的 `gh-pages` 分支。在已生成演示数据库、帕尔马历史库和预测文件的公开版项目根目录运行 `PYTHONPATH=. python3 pages/build.py /tmp/irrigation-site`，输出目录须为空。仅发布检查后的静态产物，请勿发布本机工作目录、授权文件或数据库。
+
 ## 提交07 · 可运行原型 V0.1
 
 在工程根目录使用 Python 3.9（复验版本 3.9.6）。首次安装依赖需联网。已有虚拟环境可直接激活。请在交付副本中重建演示数据，避免覆盖正在使用的实验库。
