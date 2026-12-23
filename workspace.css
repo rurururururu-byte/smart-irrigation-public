@@ -1,0 +1,39 @@
+.ag-work{margin:0 0 22px;font:15px/1.55 system-ui;color:#153f36;letter-spacing:normal}
+.ag-brand,.ag-links{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.ag-brand{justify-content:space-between;padding:0 0 13px;border-bottom:1px solid #c5d5ca;margin-bottom:12px}
+.ag-brand span{font-size:13px;color:#467062}
+.ag-links a{color:#285b50;text-decoration:none;padding:7px 12px;border-radius:8px;font-weight:550}
+.ag-links a:hover{background:#dfece3}
+.ag-links a[aria-current]{background:#145747;color:white}
+.ag-work a:focus-visible{outline:3px solid #bd7223}
+#traceBox{overflow:auto}#traceBox button{white-space:nowrap}
+#traceBox tr.focus{background:#e3f1de}
+@media(max-width:700px){.ag-links{display:grid;grid-template-columns:repeat(3,1fr)}.ag-links a{padding:7px 2px;text-align:center;font-size:14px}}
+
+/* One viewport-aligned header, independent of each module's content width. */
+html{--nav-height:56px;scroll-padding-top:calc(var(--nav-height) + 12px);scrollbar-gutter:stable}
+#systemNav{position:fixed;inset:0 0 auto;z-index:100;box-sizing:border-box;display:grid;grid-template-columns:auto 1fr 34px;align-items:center;height:var(--nav-height);padding:0 max(14px,calc((100% - 1850px)/2));margin:0;gap:12px;background:#06171b;border-bottom:1px solid #335257;font:15px/1.5 system-ui,sans-serif}
+#systemNav+*{scroll-margin-top:0}
+body:has(#systemNav)::before{content:"";display:block;height:var(--nav-height)}
+#systemNav .ag-brand{display:flex;align-items:center;gap:9px;margin:0;padding:0;border:0;white-space:nowrap;color:#effffa;font:700 clamp(16px,1.35vw,22px)/1.4 system-ui}
+#systemNav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#systemNav .ag-brand svg{box-sizing:border-box;width:33px;height:33px;padding:5px;background:#61ebc4;border-radius:10px;color:#06473d}
+#systemNav .ag-links{display:flex;flex-wrap:nowrap;justify-content:center;gap:0;height:100%;width:100%;min-width:0}
+#systemNav .ag-links a{box-sizing:border-box;display:grid;place-items:center;height:100%;padding:0 .85vw;white-space:nowrap;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:#acc7c8;font:550 clamp(13px,1vw,16px)/1.5 system-ui;text-decoration:none}
+#systemNav .ag-links a:is(:hover,[aria-current]){color:#61ebc4;border-color:currentColor;background:linear-gradient(transparent,#56efbd1c)}
+#systemNav #full{width:34px;height:34px;padding:0;border:1px solid #335257;border-radius:8px;background:#10292d;color:#bde9e2;cursor:pointer}
+#systemNav #full svg{vertical-align:middle}
+#systemNav #full[hidden]{display:none}
+@media(max-width:1150px){
+ html{--nav-height:86px}
+ #systemNav{grid-template-columns:1fr 34px;grid-template-rows:46px 39px;gap:0}
+ #systemNav .ag-brand{justify-content:flex-start}
+ #systemNav .ag-links{grid-area:2/1/3/-1;justify-content:space-between}
+ #systemNav .ag-links a{padding:0 3px}
+}
+@media(max-width:800px){
+ html{--nav-height:138px}
+ #systemNav{grid-template-rows:44px 93px;padding:0 8px}
+ #systemNav .ag-links{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+ #systemNav .ag-links a{font-size:12px;padding:0}
+}

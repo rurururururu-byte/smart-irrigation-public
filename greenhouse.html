@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; object-src 'none'; base-uri 'none'"><script src="data.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智慧温室 · 智慧农业</title>
+<link rel="stylesheet" href="/smart-irrigation-public/workspace.css?v=nav4"><link rel="stylesheet" href="/smart-irrigation-public/hub.css"><link rel="stylesheet" href="/smart-irrigation-public/home.css"><link rel="stylesheet" href="/smart-irrigation-public/greenhouse.css?v=park3"></head>
+<body><main><script src="/smart-irrigation-public/workspace.js?v=ir1"></script>
+<header><div><a id="back" href="/smart-irrigation-public/">← 返回园区</a><a id="parkLink" href="/smart-irrigation-public/park.html">示范园区</a><h1>智慧温室</h1></div>
+<div class="tools"><label>策略<select id="policy"></select></label><label>场景<select id="fault"></select></label><button id="reset">重置回放</button></div></header>
+<p id="loading" role="status">正在载入温室数据…</p>
+<div id="house" hidden>
+<div class="primary">
+<div id="gauges"></div>
+<section class="scene"><h2><span id="sceneName">温室内部</span> <small>点击标记调节设备</small></h2><div id="picture"><div id="pins"></div></div>
+<div class="scrub"><button id="play">播放</button><b id="clock"></b><input type="range" min="0" max="144" id="step" aria-label="回放时间"><small>24:00</small></div></section>
+<section class="trends"><h2>环境因子趋势 <span class="chartTools"><select id="period" aria-label="趋势数据范围"><option value="0">当日回放</option><option value="7">历史末 7 天</option><option value="30">历史末 30 天</option></select><span id="tabs"><button data-chart="climate">温湿度</button><button data-chart="soil">墒情</button><button data-chart="light">光照</button></span></span></h2><small hidden id="source"></small><div id="plot"></div></section>
+<section><h2>设备控制 <button id="auto">全部恢复自动</button></h2><div id="controls"></div><div id="tip" role="status">选择设备可调节运行状态。手动设置仅在本次页面中有效。</div></section>
+</div>
+<aside>
+<section><h2>异常与处置 <a id="alerts">告警中心 ↗</a></h2><div id="alarm"></div></section>
+<section><h2>灌溉决策 <a id="decision">判断依据 ↗</a></h2><div id="advice"></div><a id="lab">查看策略实验 ↗</a></section>
+<section><h2>作物与巡检 <a href="/smart-irrigation-public/leaf.html?zone=A" id="leaf">叶片识别 ↗</a></h2><div id="crop"></div><div id="stages"></div><small><span id="inspection"></span></small></section>
+<section><h2>运行记录 <small>本次回放</small></h2><div id="records"></div></section>
+</aside></div>
+<footer>设备调节仅本页生效，未连接现场设备。<a href="/smart-irrigation-public/history.html?zone=A">历史实测数据 ↗</a></footer>
+</main><script src="/smart-irrigation-public/echarts.min.js"></script><script src="/smart-irrigation-public/greenhouse.js?v=nav4"></script></body></html>

@@ -1,0 +1,8 @@
+TensorFlow.js 4.22.0, Copyright Google LLC, Apache-2.0
+https://registry.npmjs.org/@tensorflow/tfjs/-/tfjs-4.22.0.tgz (dist/tf.min.js, unchanged)
+MobileNet V1 0.25 224, TensorFlow, Apache-2.0
+https://storage.googleapis.com/tfjs-models/tfjs/mobilenet_v1_0.25_224/model.json
+The original 55 shards were concatenated and the JSON manifest updated accordingly.
+For Apache-2.0 see LICENSE. PlantVillage-derived classifier head and reference vectors: CC BY-SA 3.0, Mohanty et al.
+https://github.com/spMohanty/PlantVillage-Dataset
+https://creativecommons.org/licenses/by-sa/3.0/

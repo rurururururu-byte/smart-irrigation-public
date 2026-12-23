@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; object-src 'none'; base-uri 'none'"><script src="data.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>离线训练与仿真</title>
+<style>body{background:#f4f6f1;color:#193e36;font:16px/1.6 system-ui;margin:auto;max-width:1000px;padding:4%}a{color:#206857}nav{display:flex;justify-content:space-between}section{background:white;border-radius:16px;padding:4%;margin:20px 0}button{padding:9px 20px;border:1px solid #cedad4;border-radius:9px;background:white;color:inherit;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#145747;color:white}#plot{height:330px}p{color:#49665d}strong{font-size:19px}</style>
+<body class="module training"><link rel="stylesheet" href="/smart-irrigation-public/workspace.css?v=nav4"><link rel="stylesheet" href="/smart-irrigation-public/modules.css?v=1"><script src="/smart-irrigation-public/workspace.js?v=ir1"></script>
+<h1>次日土壤湿度预测</h1>
+<style>table{border-collapse:collapse;width:100%;text-align:right}td,th{padding:9px;border-bottom:1px solid #dae4dd;white-space:nowrap}td:first-child,th:first-child{text-align:left}tr.selected{background:#e3f2e8}#tabs{display:flex;gap:8px}#alerts{border-left:4px solid #be792e;padding-left:12px}#score{font-size:15px}#scroll{overflow:auto}</style>
+<p>帕尔马实测 · 每天使用前一天的土壤湿度和土温预测次日湿度。前日值基准仅沿用湿度。</p>
+<nav><div id="tabs"></div><a href="/smart-irrigation-public/forecast.csv" download>下载三区评估表 ↓</a></nav>
+<div id="trainingStats" class="kpis"></div><section><strong id="summary" role="status">正在读取结果…</strong><p id="score"></p><div id="plot"></div><p id="alerts"></p>
+<div id="scroll"><table><thead><tr><th>点击切换模型</th><th>验证 MAE</th><th>测试 MAE</th><th>RMSE</th><th>R²</th><th>漏报</th></tr></thead><tbody id="models"></tbody></table></div>
+<p>默认选择验证 MAE 最低的模型。MAE 和 RMSE 以百分点计，越低越好。R² 为负表示不如直接使用测试集均值作参照。</p></section>
+<p>2023 年 6 月 29 日起按时间扩展训练窗口，8 月 3 日起分三周验证。8 月 24 日至 9 月 13 日固定模型逐日测试。每个指标每天至少 100 条有效读数，按连续日期配对。单位沿用 %RH。</p>
+<p>模拟巡检以训练目标的下四分位数为界。偏低日不代表作物缺水，结果不触发阀门。<a href="/smart-irrigation-public/lab.html">查看独立灌溉仿真 ↗</a></p>
+<script src="echarts.min.js"></script><script src="/smart-irrigation-public/module-chart.js"></script><script>
+const by=id=>document.getElementById(id),chart=echarts.init(by('plot'),'agriculture'),fmt=v=>v.toFixed(3);
+window.addEventListener('resize',()=>chart.resize());
+function show(d,index=d.selected){
+ chooseZone(d.zone); const m=d.models[index];
+ for(const b of by('tabs').children)b.setAttribute('aria-pressed',b.dataset.zone===d.zone);
+ by('summary').textContent=d.zone+' 区 · '+m.name+' · '+d.samples+' 对训练样本 · '+d.dates.length+' 天测试';
+ by('trainingStats').replaceChildren(...[['测试 MAE',fmt(m.mae)],['测试 RMSE',fmt(m.rmse)],['漏报天数',m.missed+' 天'],['误报天数',m.false+' 天']].map(([label,value])=>{
+  const tile=document.createElement('div'),num=document.createElement('b');
+  tile.className='stat';num.textContent=value;tile.append(label,num);return tile;
+ }));
+ by('score').textContent='滚动验证选出 '+d.models[d.selected].name+'。当前模型测试 MAE '+fmt(m.mae)+'，前日值基准 '+fmt(d.models[0].mae)+'。';
+ by('alerts').textContent='巡检线 '+d.threshold.toFixed(2)+' %RH　'+(m.hits+m.missed?'实测偏低 '+(m.hits+m.missed)+' 天，命中 '+m.hits+' 天，漏报 '+m.missed+' 天。':'测试期无实测偏低日，无法评估漏报率。')+'误报 '+m.false+' 天。';
+ chart.setOption({animation:false,color:['#64ebc3','#ffbb72'],legend:{},tooltip:{trigger:'axis',valueFormatter:v=>Number(v).toFixed(2)},grid:{left:48,right:16},xAxis:{type:'category',data:d.dates.map(v=>v.slice(5))},yAxis:{type:'value',scale:true,name:'%RH'},series:[{name:'实测',type:'line',data:d.actual},{name:m.name+'预测',type:'line',data:m.predicted}]},true);
+ by('models').replaceChildren();
+ d.models.forEach((v,i)=>{const row=by('models').insertRow(),button=document.createElement('button');button.textContent=v.name;button.setAttribute('aria-pressed',i===index);button.onclick=()=>show(d,i);row.insertCell().append(button);if(i===index)row.className='selected';for(const value of [fmt(v.validation),fmt(v.mae),fmt(v.rmse),fmt(v.r2),v.missed])row.insertCell().textContent=value});
+}
+fetch('/smart-irrigation-public/forecast.json').then(r=>r.json()).then(data=>{for(const d of data){const b=document.createElement('button');b.textContent=d.zone+' 区';b.dataset.zone=d.zone;b.onclick=()=>show(d);by('tabs').append(b)}show(data.find(d=>d.zone===farmZone)||data[0])}).catch(()=>by('summary').textContent='请运行 python -m irrigation.forecast 生成对照结果。');
+</script></html>

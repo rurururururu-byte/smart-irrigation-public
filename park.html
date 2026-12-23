@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; object-src 'none'; base-uri 'none'"><script src="data.js"></script><script src="simulation.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="/smart-irrigation-public/soil.css?v=4">
+<title>示范园区 · 综合驾驶舱</title>
+<link rel="stylesheet" href="/smart-irrigation-public/workspace.css?v=nav4"><link rel="stylesheet" href="/smart-irrigation-public/hub.css"><link rel="stylesheet" href="/smart-irrigation-public/home.css?v=zones3"><link rel="stylesheet" href="/smart-irrigation-public/park.css?v=6">
+<main><script src="/smart-irrigation-public/workspace.js?v=ir1"></script>
+<header><div></div><div class="tools"><small id="stamp" role="status"></small><button id="waterOpen">智能灌溉</button><a href="#soil">模拟监测 ↓</a><button id="refresh">刷新设备</button><a href="#details">设备管理 ↗</a></div></header>
+<div id="overview">
+<div class="stage">
+<div class="side left">
+<section><h2>园区设备 <small>共享清单</small></h2><div id="valves"></div></section>
+<section><h2>四路开关 <small id="source"></small></h2><div id="metrics"></div></section>
+<section><h2>当前告警 <a href="#details">全部设备 ↗</a></h2><div id="brief"></div></section>
+</div>
+<div id="campus"><div class="mapname">示范园区　·　点位示意</div><div id="pins"></div>
+<div id="zoneMenu" hidden><div><b id="zoneMenuTitle"></b><button id="dismissZone" aria-label="关闭">×</button></div><button id="waterPin">智能灌溉 →</button><button id="showZone">在驾驶舱查看 →</button><button id="inspect">进入设备详情 ↗</button></div>
+<div id="timebox"><div class="ends"><span>00:00</span><span>24 小时定时计划 · 北京时间</span><span>24:00</span></div><div id="axis"></div><div id="axisText"></div></div></div>
+<div class="side right">
+<section><h2>分区监测 <span id="focusZone"></span></h2><div id="info"></div></section>
+<section><h2>定时任务 <a id="tasks" href="#details">全部任务 ↗</a></h2><div id="summary"></div></section>
+<section><h2>操作记录 <button id="logs">查询记录</button></h2><div id="recent" role="status"></div></section>
+</div></div>
+<div class="analytics">
+<section><h2>地块运行概况 <small>点击切换</small></h2><div id="zones"></div></section>
+<section class="water"><h2>计划开启时长 <small>分钟 · 每天</small></h2><div id="durations"></div></section>
+<section class="curve"><h2>园区定时计划 <small>不代表实际执行</small></h2><div id="schedule"></div></section>
+<section class="archive"><h2>视频巡检 </h2><div id="cams"></div></section>
+</div></div>
+<section id="soil" style="margin-top:14px;background:linear-gradient(125deg,#195848,#0c3937)">
+<h2>模拟监测 <span><button hidden id="soilLive" aria-pressed="true">现场采集</button> <button id="soilDemo" aria-pressed="false">模拟演示</button></span></h2>
+<div id="soilState" role="status">正在读取…</div>
+<div id="soilValues" hidden>最多显示最近 120 次采集 · 北京时间 · 缺测处断线</div>
+<div id="soilChart" hidden></div>
+<div class="soilFoot"><span id="soilAdvice"></span><details id="soilSource" hidden><summary>模拟依据</summary>
+环境曲线取自 <a href="https://data.mendeley.com/datasets/35wh56287y" target="_blank" rel="noopener">帕尔马番茄田</a>，按当地时刻汇总中位数并插值，只借用变化趋势。白桑、花卉甲区、扶桑参考 <a href="https://wucols.ucdavis.edu/" target="_blank" rel="noopener">WUCOLS III</a> 第 1–4 区中、低、中需水等级，演示系数取 0.5、0.2、0.5。蓝莓参考<a href="https://doi.org/10.1080/15538362.2010.510419" target="_blank" rel="noopener">南高丛蓝莓研究</a>年均系数 0.84。品种和系数未经现场校准。横轴为北京时间，环境每秒推进 1 分钟，灌溉按实际秒数计时。</details></div>
+</section>
+<section id="details"><h2>虚拟设备 · 仅演示</h2><span hidden id="security"></span><ul id="list"></ul></section></main><script src="echarts.min.js"></script><script src="soil.js"></script><script src="park-demo.js"></script><script src="park.js"></script></html>

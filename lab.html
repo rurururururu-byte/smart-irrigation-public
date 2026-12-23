@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; object-src 'none'; base-uri 'none'"><script src="data.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>灌溉实验室</title>
+<style>
+body{margin:0 auto;padding:3% 5%;max-width:1080px;background:#f3f6ef;color:#183f35;font:16px/1.6 system-ui}a{color:#166455}nav,header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}section{background:white;border:1px solid #dae4dd;border-radius:18px;padding:20px;margin:18px 0}select,button{border:1px solid #bfd4ca;border-radius:9px;padding:9px;color:inherit;background:white;font:inherit}button{background:#145747;color:white;cursor:pointer}#plot{height:300px}input{width:100%;accent-color:#146955}p,small{color:#506b63}table{width:100%;text-align:right;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #e6eee8;white-space:nowrap}td:first-child,th:first-child{text-align:left}section{overflow:auto}#event{padding:14px;background:#e7f3e9;border-radius:10px}h1{margin-bottom:0}h2{font-size:19px;margin:0 0 10px}h3{margin:10px 0}#status{color:#97450e}
+</style>
+<body class="module lab"><link rel="stylesheet" href="/smart-irrigation-public/workspace.css?v=nav4"><link rel="stylesheet" href="/smart-irrigation-public/modules.css?v=1"><script src="/smart-irrigation-public/workspace.js?v=ir1"></script><header><a href="/smart-irrigation-public/compare.csv" download>下载全部对照结果 CSV ↓</a></header>
+<h1>灌溉实验室</h1><p>离线仿真 · 24 小时压缩演示 · 每 10 分钟一步。生长阶段每 8 小时切换，仅用于测试策略。</p>
+<nav><label>区域 <select id="zone"><option>A</option><option>B</option><option>C</option></select></label>
+<label>策略 <select id="policy"><option>固定</option><option>分区阶段</option><option>短脉冲</option></select></label>
+<label>A 区故障 <select id="fault"></select></label><button id="play" disabled>开始回放</button><button id="reset">重置</button></nav>
+<section><h2 id="title">读取实验数据…</h2><div id="plot"></div><input type="range" min="0" max="144" value="0" id="step" aria-label="模拟时间"><div id="event"></div><p id="status" role="status"></p><div id="drift" hidden><strong>配对读数核查 · 离线数据</strong><p id="offset"></p>
+<small>参考值取自同一时刻的仿真模型。偏差达到 0.5 个百分点即暂停计数。连续 3 次同向扩大且累计增加至少 0.4 个百分点，标记疑似漂移。连续 2 次回到 ±0.3 个百分点内解除，重新累计低墒次数。</small></div></section>
+<section><h2>全周期对照 · 同区同场景</h2><table><thead><tr><th>策略</th><th>确认用水</th><th>次数</th><th>平均时长</th><th>缺水时长</th><th>未知</th><th>期末含水率</th><th>净消耗</th></tr></thead><tbody id="stats"></tbody></table><p id="delta"></p><small>缺水按模型体积含水率低于 18% 计。未知事件不结算。教学水量模型独立于帕尔马实测数据，不下发真实设备指令。</small></section>
+<section id="traceBox"><h2>事件核对</h2><p>点击采样时间回看曲线。编号由当前场景、区域、策略和采样分钟组成。只统计已确认关闭的用水。</p>
+<table><thead><tr><th>采样时间</th><th>含水率 / 启动线</th><th>偏差（百分点）</th><th>质量</th><th>动作</th><th>原因</th><th>时长</th><th>确认量</th></tr></thead><tbody id="trace"></tbody></table></section>
+<script src="echarts.min.js"></script><script src="/smart-irrigation-public/module-chart.js"></script><script>
+const el=id=>document.getElementById(id), chart=echarts.init(el('plot'),'agriculture'), time=t=>[Math.floor(t/60),t%60].map(n=>String(n).padStart(2,'0')).join(':');
+let data,rows,timer;
+function stop(){clearInterval(timer);timer=null;el('play').textContent='开始回放'}
+function offset(x){return x==null?'—':(x>0?'+':'')+(x*100).toFixed(2)}
+function frame(){
+ const n=+el('step').value,r=rows[n];
+ const q=new URLSearchParams({zone:farmZone,policy:el('policy').value,fault:el('fault').value,step:n});
+ document.querySelectorAll('.ag-links a').forEach(a=>{if(['/smart-irrigation-public/','/smart-irrigation-public/decision.html','/smart-irrigation-public/alerts.html'].includes(a.pathname))a.search=q});
+ el('drift').hidden=el('fault').value!=='漂移';
+ el('offset').textContent='参考 '+(r.reference*100).toFixed(2)+'%　偏差 '+offset(r.delta)+' 个百分点　'+r.quality;
+ el('event').textContent=[time(r.t),stageLabel(farmZone,r.stage),r.quality,r.action,'启动线 '+(100*r.limit).toFixed(1)+'%','测值 '+(r.v===null?'缺测':(r.v*100).toFixed(2)+'%'),'连续低墒 '+r.count+' 次',r.locked?'锁定待查':r.active?'阀门开启':'阀门关闭',r.reason].join('　');
+ el('trace').querySelectorAll('tr').forEach(tr=>tr.classList.toggle('focus',+tr.dataset.step===n));
+ el('status').textContent=r.fault==='正常'?'':'注入事件 · '+r.fault;
+ chart.setOption({series:[{markLine:{symbol:'none',label:{show:false},data:[{xAxis:n}]}}]});
+}
+function show(){
+ stop();const z=el('zone').value,f=el('fault').value;
+ const pair=['固定','分区阶段','短脉冲'].map(p=>data.find(d=>d.id===[f,z,p].join('/')));
+ chooseZone(z);
+ const experiment=pair[el('policy').selectedIndex];
+ rows=experiment.rows;
+ el('trace').replaceChildren();
+ const pct=x=>x===null?'缺测':(100*x).toFixed(2)+'%';
+ rows.forEach((r,i)=>{
+   if(r.action==='保持' && r.quality==='有效' && r.fault==='正常' && !(i && rows[i-1].quality!=='有效'))return;
+   const tr=el('trace').insertRow(),b=document.createElement('button');
+   tr.dataset.step=i;b.textContent=time(r.t);b.title=experiment.id+'/'+r.t;
+   b.onclick=()=>{stop();el('step').value=i;frame();el('plot').scrollIntoView({block:'center'})};
+   tr.insertCell().append(b);
+   for(const val of [pct(r.v)+' / '+pct(r.limit),offset(r.delta),r.quality,r.action,r.reason,
+      r.action==='关闭'?r.minutes+' 分':'—',r.action==='未知'?'待确认':r.action==='关闭'?r.litres+' L':'—'])
+      tr.insertCell().textContent=val;
+ });
+ if(!el('trace').rows.length){const cell=el('trace').insertRow().insertCell();cell.colSpan=8;cell.textContent='本周期无异常或阀门动作。'}
+ el('title').textContent=z+' 区 · 体积含水率 (%)';
+ chart.setOption({animation:false,tooltip:{trigger:'axis'},legend:{},color:['#60e5ba','#fcb86f'],grid:{left:38,right:26,bottom:38},xAxis:{type:'category',data:rows.map(r=>time(r.t))},yAxis:{type:'value',scale:true},series:(f==='漂移'?['v','limit','reference']:['v','limit']).map((k,i)=>({type:'line',name:['模拟测值','启动阈值','模拟参考'][i],lineStyle:{type:i===2?'dashed':'solid'},showSymbol:false,markArea:i?undefined:{silent:true,itemStyle:{color:'#d3eadd88'},data:rows.flatMap((r,j)=>r.action==='关闭'?[[{xAxis:time(r.at-r.minutes)},{xAxis:time(r.at)}]]:[])},data:rows.map(r=>r[k]===null?null:+(r[k]*100).toFixed(2))}))},true);
+ el('stats').replaceChildren();
+ for(const d of pair){const tr=el('stats').insertRow();for(const v of [d.id.split('/')[2],d.litres+' L',d.events,d.mean_min===null?'—':d.mean_min.toFixed(1)+' 分',d.deficit_min+' 分',d.unknown,d.end_pct+'%',d.net+' L'])tr.insertCell().textContent=v}
+ const current=pair[el('policy').selectedIndex],diff=current.applied-pair[0].applied;
+ el('delta').textContent=f!=='正常'?'故障情景按模拟状态估算水量，未知回执不计入确认用水。':
+ '当前策略相对固定策略的模拟入水差为 '+diff+' L。净消耗 = 模型入水 − 土壤储水变化。短脉冲将单次上限缩至 10 分钟。相同外部损失下，少灌的水也会反映在期末储水中。';
+ frame()
+}
+fetch('/smart-irrigation-public/lab.json?v=drift1').then(r=>r.json()).then(d=>{
+ data=d;el('zone').value=farmZone;for(const f of new Set(d.map(x=>x.id.split('/')[0])))el('fault').add(new Option(f,f));
+ const query=new URLSearchParams(location.search);
+ for(const key of ['policy','fault'])if([...el(key).options].some(o=>o.value===query.get(key)))el(key).value=query.get(key);
+ if(query.has('step'))el('step').value=query.get('step');
+ for(const id of ['zone','policy','fault'])el(id).onchange=show;
+ el('step').oninput=frame;el('reset').onclick=()=>{stop();el('step').value=0;frame()};
+ el('play').disabled=false;el('play').onclick=()=>{if(timer)return stop();if(+el('step').value===144)el('step').value=0;el('play').textContent='暂停';timer=setInterval(()=>{el('step').stepUp();frame();if(+el('step').value===144)stop()},300)};
+ show()
+}).catch(()=>el('title').textContent='请先运行 python -m irrigation.lab');
+window.onresize=()=>chart.resize();
+</script></html>

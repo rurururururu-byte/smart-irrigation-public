@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; object-src 'none'; base-uri 'none'"><script src="data.js"></script><script src="simulation.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/smart-irrigation-public/soil.css?v=4">
+<title>智能灌溉 · 智慧农业</title>
+<link rel="stylesheet" href="/smart-irrigation-public/workspace.css"><link rel="stylesheet" href="/smart-irrigation-public/modules.css?v=1"><link rel="stylesheet" href="/smart-irrigation-public/water.css?v=ir3">
+<body class="module"><script src="/smart-irrigation-public/workspace.js?v=ir1"></script>
+<header><h1>智能灌溉</h1><div class="tools"><a href="#soil">模拟监测动态曲线 ↓</a><a href="/smart-irrigation-public/strategy.html" id="strategyLink">温室策略对照 ↗</a><a href="/smart-irrigation-public/training.html">预测评估 ↗</a></div></header>
+
+<section id="soil">
+<h2>模拟监测动态曲线 <span><button hidden id="soilLive" aria-pressed="true">现场采集</button> <button id="soilDemo" aria-pressed="false">模拟演示</button></span></h2>
+<div id="soilState" role="status">正在读取…</div>
+<div id="soilValues" hidden>最多显示最近 120 次采集 · 北京时间 · 缺测处断线</div>
+<div id="soilChart" hidden></div>
+<div class="soilFoot"><span id="soilAdvice"></span><details id="soilSource" hidden><summary>模拟依据</summary>
+环境曲线取自 <a href="https://data.mendeley.com/datasets/35wh56287y" target="_blank" rel="noopener">帕尔马番茄田</a>，按当地时刻汇总中位数并插值，只借用变化趋势。白桑、花卉甲区、扶桑参考 <a href="https://wucols.ucdavis.edu/" target="_blank" rel="noopener">WUCOLS III</a> 第 1–4 区中、低、中需水等级，演示系数取 0.5、0.2、0.5。蓝莓参考<a href="https://doi.org/10.1080/15538362.2010.510419" target="_blank" rel="noopener">南高丛蓝莓研究</a>年均系数 0.84。品种和系数未经现场校准。横轴为北京时间，环境每秒推进 1 分钟，灌溉按实际秒数计时。</details></div>
+</section>
+<main id="water">
+<div id="topLine"><select id="bedName" aria-label="地块"><option>桑树示范区</option><option>蓝莓示范区</option><option>花卉甲区</option><option>花卉乙区</option></select>
+<select id="waterMode" aria-label="运行方式"><option value="demo">模拟演示</option></select></div>
+<div id="beds"></div>
+<div id="layout">
+<div class="adviceColumn"><section id="analysisPanel"><h2>灌溉建议 <small>模拟 · 未来 24 小时</small></h2>
+<strong id="recommend">正在计算…</strong><p id="why"></p>
+<div id="balance" style="height:210px"></div>
+<p id="basis"></p><small>使用帕尔马历史预测变化量叠加模拟蒸散与有效降雨。天气可手动设置。</small>
+<p><button id="applyTime">采用建议时长</button></p></section>
+<section id="historyPanel"><h2>灌溉记录 <small>模拟 · 最近 50 条</small></h2><div id="waterHistory"></div></section></div>
+<div class="controlColumn"><section id="controlBox"><h2>分区控制</h2>
+<div class="board"><div class="flow"><strong id="waterState">读取中</strong><button id="halt" disabled>紧急停灌</button></div>
+<progress id="elapsed" max="1" value="0"></progress><div id="waterInfo"></div></div>
+<div class="flow"><label>单次时长（秒）<input id="seconds" type="number" min="1" max="1800" value="300"></label>
+<button data-sec="10">10 秒试演</button><button data-sec="300">5 分钟</button><button data-sec="600">10 分钟</button></div>
+<span id="pwRow" hidden></span>
+<button id="goWater" class="primary" disabled>开始模拟灌溉</button>
+<div role="status" id="waterMsg"></div>
+</section><section id="effectPanel"><h2>灌溉效果 <small>本区模拟 · 最近 100 次</small></h2><p id="effect"></p><div id="trend" style="height:160px" hidden></div></section></div></div><div id="demoRules"><section>
+<h2>智能策略与每日计划 <small>模拟 · 北京时间</small></h2>
+<form id="rules"> <small id="wxNote" role="status"></small>
+<div class="flow"><label>生长阶段<select id="stage"><option>幼苗期</option><option>生长期</option><option>开花期</option></select></label>
+<label>气温 °C<input required type="number" id="temp" min="-20" max="55" step="any"></label>
+<label>空气湿度 %<input required type="number" id="humidity" min="0" max="100" step="any"></label>
+<label>预报降雨 mm<input required type="number" id="rain" min="0" max="200" step="any"></label></div>
+<div class="flow"><label>历史预测分区<select id="scenario"><option>A</option><option>B</option><option>C</option></select></label>
+<label>历史样本<select id="dayIndex"><option value="0">第 1 天</option><option value="1">第 2 天</option><option value="2">第 3 天</option><option value="3">第 4 天</option><option value="4">第 5 天</option><option value="5">第 6 天</option><option value="6">第 7 天</option><option value="7">第 8 天</option><option value="8">第 9 天</option><option value="9">第 10 天</option><option value="10">第 11 天</option><option value="11">第 12 天</option><option value="12">第 13 天</option><option value="13">第 14 天</option><option value="14">第 15 天</option><option value="15">第 16 天</option><option value="16">第 17 天</option><option value="17">第 18 天</option><option value="18">第 19 天</option><option value="19">第 20 天</option><option value="20">第 21 天</option></select></label></div>
+<label><input id="adaptive" type="checkbox"> 根据地块作物和生长阶段计算启动阈值</label>
+<div class="flow"><label><input id="daily" type="checkbox"> 每天定时<input id="at" type="time" required></label>
+<label>定时时长 / 智能上限（分钟）<input id="minutes" type="number" min="1" max="30" required></label></div>
+<label><input type="checkbox" id="auto"> 智能托管 · 低湿或预测缺水时启动 · 启动间隔至少 60 分钟</label>
+<div class="flow"><label>重设模拟含水量 %VWC<input id="moisture" step="any" type="number" min="0" max="100" required></label>
+<label>手动启动阈值<input id="low" type="number" min="1" max="99" required></label>
+<label>达到此值停止<input id="high" type="number" min="2" max="100" required></label></div>
+<div class="ruleActions"><button class="primary">应用模拟策略</button> <button type="button" id="removePlan">取消每日定时</button></div></form>
+<p>仅影响本地模拟。刷新或离开此页即重置。紧急停灌同时暂停两种策略。模拟流量按 2 L/min 估算。</p>
+</section></div>
+</main><script src="/smart-irrigation-public/echarts.min.js"></script><script src="/smart-irrigation-public/water.js?v=wx4"></script><script src="/smart-irrigation-public/soil.js?v=6"></script></body></html>
