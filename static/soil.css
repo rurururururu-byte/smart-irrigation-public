@@ -1,0 +1,23 @@
+#soil{scroll-margin-top:80px}
+#soil h2{flex-wrap:wrap;gap:8px}
+#soilValues{font-size:13px;color:var(--dim,var(--muted));margin-top:6px}
+#soilChart:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin:14px 0}
+#soilChart>div{min-width:0;height:210px;background:#082f3066;border:1px solid #9be4c32e;border-radius:9px}
+#soilAdvice{margin:10px 0}
+
+#soil h2{display:flex;align-items:center}
+#soil h2 span{margin-left:auto}
+#soil button[aria-pressed=true]{background:#186454;border-color:var(--mint);color:var(--mint)}
+#soil button{font-size:14px;padding:6px 10px}
+@media(max-width:550px){#soil h2 span{margin-left:0;width:100%}}
+#soil#soil{padding:12px 16px;margin:12px 0}
+#soil#soil h2{margin:0 0 5px;font-size:16px}
+#soilState,.soilFoot{font:13px/1.5 system-ui;color:#c4dedb}
+#soilValues{display:none}
+#soilChart:not([hidden]){margin:8px 0;gap:10px}
+#soilChart>div{height:142px;overflow:hidden;contain:layout paint}
+.soilFoot{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+#soilAdvice{margin:0;white-space:nowrap}
+#soilSource summary{cursor:pointer;color:#86efcd;text-align:right}
+#soilSource a{color:#86efcd}
+@media(max-width:550px){#soil#soil{padding:10px}.soilFoot{flex-wrap:wrap}#soilChart>div{height:130px}}

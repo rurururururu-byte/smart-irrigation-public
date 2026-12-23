@@ -1,6 +1,6 @@
 (() => {
 const $=id=>document.getElementById(id), query=new URLSearchParams(location.search);
-const page=location.pathname.includes('alerts')?'alerts':location.pathname.includes('decision')?'decision':'overview';
+const page=location.pathname.includes('alerts')?'alerts':location.pathname.includes('strategy')?'decision':'overview';
 const name={alerts:'异常告警中心',decision:'智能决策建议',overview:'综合驾驶舱'}[page];
 $('heading').textContent=name;document.title=name+' · 智慧农业';
 for(const id of ['overview','decision','alerts'])$(id).hidden=id!==page;
@@ -8,6 +8,27 @@ const time=t=>[Math.floor(t/60),t%60].map(n=>String(n).padStart(2,'0')).join(':'
 const pct=x=>x==null?'缺测':(100*x).toFixed(2)+'%';
 const table=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 let data,chart,timer,shown=[],lastZone;
+const metrics=document.createElement('div');
+if(page!=='overview'){
+ metrics.className='kpis';
+ $(page).before(metrics);
+ document.querySelector('header small').remove();
+}
+function metricsView(entries,filter=false){
+ const buttons=metrics.children;
+ entries.forEach(([name,value],i)=>{
+  let card=buttons[i];
+  if(!card){
+   card=document.createElement(filter?'button':'div');
+   card.className='stat';
+   card.append(document.createTextNode(name),document.createElement('b'));
+   if(filter)card.onclick=()=>{$('state').selectedIndex=i;seek($('step').value)};
+   metrics.append(card);
+  }
+  card.lastChild.textContent=value;
+  if(filter)card.setAttribute('aria-pressed',String($('state').selectedIndex===i));
+ });
+}
 const get=(f,z,p)=>data.find(x=>x.id===[f,z,p].join('/'));
 const abnormal=r=>r.locked||r.quality!=='有效'||r.fault!=='正常';
 function events(run){
@@ -51,6 +72,7 @@ function render(){
  const run=get(f,z,p),r=run.rows[n],q={zone:z,fault:f,policy:p,step:n};
  const url=(path,extra={})=>path+'?'+new URLSearchParams({...q,...extra});
  chooseZone(z);
+ if($('parkLink'))$('parkLink').href='/park.html?zone='+z;
  for(const a of document.querySelectorAll('.ag-links a'))if(['/','/decision.html','/alerts.html','/lab.html'].includes(a.pathname))a.href=url(a.pathname);
  history.replaceState(null,'',url(location.pathname));
  $('lab').href=url('/lab.html');$('more').href=url('/decision.html');$('center').href=url('/alerts.html');
@@ -77,15 +99,28 @@ function render(){
    xAxis:{type:'category',data:run.rows.map(b=>time(b.t)),axisLabel:{interval:71,hideOverlap:true}},
    yAxis:{type:'value',scale:true,splitNumber:3,splitLine:{lineStyle:{color:'#244047'}},axisLabel:{formatter:'{value}%'}},series});
  }else if(page==='decision'){
+ metricsView([['当前含水率',pct(r.v)],['启动阈值',pct(r.limit)],['连续低墒',r.count+' 次'],['当前质量',quality(r)]]);
  $('details').innerHTML='<small>'+z+' 区 · '+time(r.t)+' · '+stageLabel(z,r.stage)+' · '+status(r)+'</small><h3>'+headline+'</h3><p>'+advice+'</p>'+table(['判断环节','当前证据','规则'],[['安全检查',quality(r),'异常优先处理，回执未知时锁定'],['启动条件',pct(r.v)+' / 启动线 '+pct(r.limit),'连续 3 次严格低于启动线'],['连续计数',r.count+' 次','每 10 分钟采样一次'],['停止条件',r.reason,'达到 28% 或满 '+(p==='短脉冲'?10:20)+' 分钟，异常保护优先']])+'<p>建议来自当前仿真记录。历史预测仅供巡检，不参与阀门控制。</p>';
  $('compare').innerHTML=table(['策略','确认量','低于 18%','回执未知','期末墒情'],[...$('policy').options].map(o=>{const x=get(f,z,o.value);return [o.value+(o.value===p?' · 当前':''),x.litres+' L',x.deficit_min+' 分钟',x.unknown+' 次',x.end_pct+'%']}));
+ const options=Array.from($('policy').options,o=>get(f,z,o.value));
+ const maxWater=Math.max(1,...options.map(x=>x.litres));
+ const bars=document.createElement('div');
+ bars.className='strategy-bars';
+ bars.innerHTML='<small>各策略确认水量 · L</small>'+options.map((x,i)=>{
+  const label=$('policy').options[i].value;
+  return '<div class="'+(label===p?'picked':'')+'"><span>'+label+'</span><i style="--ratio:'+x.litres*100/maxWater+'%"></i><b>'+x.litres+' L</b></div>';
+ }).join('');
+ $('compare').append(bars);
+ $('compare').querySelectorAll('tbody tr').forEach(row=>row.classList.toggle('active-row',row.cells[0].textContent.includes('当前')));
  }else{
  $('clock').textContent=time(r.t)+' · '+quality(r);
  const list=data.filter(x=>x.id.endsWith('/'+z+'/'+p)&&($('scope').selectedIndex===0||x===run)).flatMap(events).sort((a,b)=>a.start-b.start);
+ metricsView([...$('state').options].map((o,i)=>[i?o.value:'全部事件',i?list.filter(e=>e.state===o.value).length:list.length]),true);
  shown=list.filter(e=>!$('state').selectedIndex||e.state===$('state').value);
  $('totals').textContent=z+' 区 · '+p+' · 共 '+list.length+' 条，筛选后 '+shown.length+' 条。全日记录包含当前时刻之后的事件。';
  $('export').disabled=!shown.length;
- $('records').innerHTML=shown.length?table(['场景','首次异常','恢复','结果','原因','定位'],shown.map(e=>[e.fault,time(e.start),e.end?time(e.end):'—',e.state,e.reason,['decision','lab'].map((k,i)=>'<a href="'+url('/'+k+'.html',{fault:e.fault,step:e.focus/10})+'">'+(i?'回放':'建议')+' '+time(e.focus)+'</a>').join('　')])):'<p>当前筛选没有记录，可切换到全部场景或其他分区。</p>';
+ $('records').innerHTML=shown.length?table(['场景','首次异常','恢复','结果','原因','定位'],shown.map(e=>[e.fault,time(e.start),e.end?time(e.end):'—',e.state,e.reason,['strategy','lab'].map((k,i)=>'<a href="'+url('/'+k+'.html',{fault:e.fault,step:e.focus/10})+'">'+(i?'回放':'建议')+' '+time(e.focus)+'</a>').join('　')])):'<p>当前筛选没有记录，可切换到全部场景或其他分区。</p>';
+ $('records').querySelectorAll('tbody tr').forEach((row,i)=>row.className=shown[i].state==='待核验'?'pending':shown[i].state==='已忽略'?'ignored':'');
  }
 }
 function stop(){clearInterval(timer);timer=null;$('play').textContent='播放'}

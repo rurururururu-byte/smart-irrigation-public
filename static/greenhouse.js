@@ -7,7 +7,6 @@ const time=n=>[Math.floor(n/6),n%6*10].map(v=>String(v).padStart(2,'0')).join(':
 const pct=v=>v==null?'缺测':(100*v).toFixed(2)+'%';
 const row=(a,b)=>`<div class="row"><small>${a}</small><b>${b}</b></div>`;
 const nav=document.querySelector('.ag-work');
-nav.querySelector('.ag-brand').innerHTML='<b>智慧农业监测中心</b>';
 nav.querySelector('.ag-links a').setAttribute('aria-current','page');
 const zone=farmZone;
 const houses={
@@ -41,6 +40,7 @@ const origin=new URLSearchParams(params);
 if(['A','B','C'].includes(origin.get('fromZone')))origin.set('zone',origin.get('fromZone'));
 origin.delete('fromZone');
 $('back').href='/?'+origin;
+$('parkLink').href='/park.html?zone='+zone;
 let data,run,chart,timer,mode='climate',selected=-1,commands=[],seen=new Set();
 const step=()=>+$('step').value;
 const offline=r=>['离线','断电'].includes(r.fault);
@@ -133,7 +133,7 @@ function render(){
  const q='?'+new URLSearchParams({zone,policy:$('policy').value,fault,step:n});
  history.replaceState(null,'',location.pathname+q);
  for(const link of nav.querySelectorAll('a'))link.search=q;
- $('alerts').href='/alerts.html'+q;$('decision').href='/decision.html'+q;$('lab').href='/lab.html'+q;
+ $('alerts').href='/alerts.html'+q;$('decision').href='/strategy.html'+q;$('lab').href='/lab.html'+q;
  $('clock').textContent=time(n);
  const amount=run.rows.slice(0,n+1).reduce((a,b)=>a+(b.litres??0),0);
  $('gauges').innerHTML=[['空气温度',s.temp.toFixed(1),'°C',45],['空气湿度',s.humidity.toFixed(1),'%',100],['CO₂ 浓度',s.co2,'ppm',1000],['光照强度',s.light,'lux',50000],['土壤含水率',r.v==null?'—':(r.v*100).toFixed(2),'%',100],['回放确认量',amount,'L',Math.max(1,run.litres)]].map(([label,v,u,max],i)=>{

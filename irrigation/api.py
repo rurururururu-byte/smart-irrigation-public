@@ -9,7 +9,23 @@ from fastapi.staticfiles import StaticFiles
 from .replay import DB, ROOT
 from .history import router
 
-app = FastAPI(title='分区灌溉 · 离线回放', version='0.1', docs_url=None, redoc_url=None)
+from contextlib import asynccontextmanager, suppress
+import asyncio
+from .watering import router as watering, scheduler
+
+
+@asynccontextmanager
+async def lifespan(app):
+    task=asyncio.create_task(scheduler())
+    try:
+        yield
+    finally:
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
+
+
+app = FastAPI(lifespan=lifespan,title='分区灌溉 · 离线回放', version='0.1', docs_url=None, redoc_url=None)
 
 
 def query(sql, args=()):
@@ -42,6 +58,9 @@ def summary(run_id: str):
 
 
 from .ewelink import cloud
+from .sensors import router as sensors
+app.include_router(sensors)
+app.include_router(watering)
 app.include_router(cloud)
 app.include_router(router)
 app.mount('/', StaticFiles(directory=ROOT / 'static', html=True))

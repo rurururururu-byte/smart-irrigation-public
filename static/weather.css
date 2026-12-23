@@ -1,0 +1,46 @@
+#campusWeather{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:14px;margin:0 0 14px;color:#effffa;font:14px/1.45 system-ui;font-variant-numeric:tabular-nums;align-items:start}
+#campusWeather>div{box-sizing:border-box;min-width:0;padding:10px 14px;border:1px solid #437268;border-radius:13px;background:linear-gradient(115deg,#123f3d,#0d272e)}
+#campusWeather :is(.wxLine,b,button){display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#campusWeather .wxLine{min-height:30px;gap:8px}
+#campusWeather b{font-size:16px;margin-right:auto}
+#campusWeather svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#7df4c8}
+#campusWeather :is(small,#wxTime,a,summary,#wxEt){font-size:12px;color:#bbd6d4}
+#campusWeather :is(a,summary){color:#8aebc9;cursor:pointer}
+#campusWeather #wxRefresh{font:500 12px system-ui;padding:5px 8px;background:#ffffff08;color:#dcfff4;border:1px solid #ffffff30;border-radius:8px;cursor:pointer}
+#campusWeather #wxRefresh:hover{background:#ffffff18}
+#wxMetrics:not(:empty){display:grid;grid-template-columns:repeat(3,1fr);gap:8px 0;margin-top:9px}
+#wxMetrics>div{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;height:46px}
+#wxMetrics>div:not(:nth-child(3n+1)){padding-left:1.3vw;border-left:1px solid #bce8dc26}
+#campusWeather #wxMetrics svg{grid-row:span 2;width:36px;height:36px;box-sizing:border-box;padding:7px;border-radius:11px;color:var(--tone);background:color-mix(in srgb,var(--tone) 11%,transparent)}
+#wxMetrics span{font-size:13px;color:#bbd6d4}
+#campusWeather #wxMetrics strong{font-size:21px;color:#f2fffa;line-height:1.2}
+#campusWeather #wxMetrics small{font-weight:500}
+#wxWeek{display:grid;grid-template-columns:repeat(7,1fr);margin:5px 0 4px;text-align:center;overflow:auto}
+#wxWeek div{display:grid;gap:5px;min-width:62px;color:#bfd8d8;font-size:12px}
+#wxWeek div:first-child{color:#84f7ce}
+#wxWeek span:nth-child(2){color:white;font-weight:600}
+#wxWeek span:last-child{display:grid;align-content:end;height:28px;color:#91d6ff;background:linear-gradient(#74caff55,#74caff12) center bottom/65% var(--rain) no-repeat}
+#wxMore details{border-top:1px solid #ffffff18;padding-top:5px}
+#wxEt{margin:8px 0}
+@media(max-width:960px){#campusWeather{grid-template-columns:minmax(0,1fr)}#campusWeather>div{width:100%}}
+@media(max-width:620px){#campusWeather>div{padding:12px}#campusWeather #wxTime{order:3;width:100%}#campusWeather b{font-size:14px}#wxMetrics:not(:empty){grid-template-columns:1fr 1fr}#wxMetrics>div:nth-child(n){padding:0;border:0;column-gap:6px}#campusWeather #wxMetrics svg{width:30px;height:30px;padding:4px}#campusWeather #wxRefresh{font-size:0;gap:0}}
+
+@media(min-width:961px) and (max-width:1230px){
+ #campusWeather #wxRefresh{font-size:0;gap:0}
+ #campusWeather #wxMetrics svg{width:26px;height:26px;padding:4px}
+ #wxMetrics>div:nth-child(n){column-gap:5px;padding-left:5px}
+ #campusWeather #wxMetrics strong{font-size:17px}
+ #campusWeather .wxLine{gap:5px}
+}
+@media(max-width:960px){
+ #campusWeather{gap:8px;margin-bottom:10px}
+ #wxWeek{grid-template-columns:repeat(7,minmax(62px,1fr))}
+}
+#campusWeather:not(:has(details[open])){align-items:stretch}
+@media(max-width:620px){
+ #campusWeather #wxMetrics:not(:empty){grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 4px}
+ #campusWeather #wxMetrics>div{height:auto;display:flex;flex-direction:column;gap:2px}
+ #campusWeather #wxMetrics strong{font-size:16px}
+ #campusWeather #wxMetrics small,#campusWeather #wxMetrics span{font-size:11px}
+ #campusWeather #wxMetrics svg{width:24px;height:24px}
+}

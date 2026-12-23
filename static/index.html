@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>综合驾驶舱 · 智慧农业</title>
-<link rel="stylesheet" href="/workspace.css"><link rel="stylesheet" href="/hub.css">
+<link rel="stylesheet" href="/workspace.css?v=nav4"><link rel="stylesheet" href="/hub.css">
 <link rel="stylesheet" href="/home.css?v=zones3"><style>
 #zoneMenu[hidden]{display:none}
 #zoneMenu:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr)}
@@ -15,6 +15,12 @@
 #zoneMenu :focus-visible{outline:2px solid #70f2c8}
 #zoneMenu span{color:#e3fff7}
 .pin[aria-expanded=true]{outline:2px solid #72efd0}
+.parkTabs{position:relative;z-index:3;display:inline-flex;margin-left:12px;border:1px solid #ffffff38;padding:3px;border-radius:12px;background:#08272dcc;white-space:nowrap}
+.parkTabs a{color:#d8ebe6;padding:6px 13px;border-radius:9px;font:600 14px system-ui;text-decoration:none}
+.parkTabs a:first-child{background:#63e5bf;color:#084232}
+.parkTabs a:hover{box-shadow:inset 0 0 0 1px #96eed6}
+header>div:first-child{flex-wrap:wrap;gap:5px}
+@media(max-width:620px){.parkTabs{margin-left:0}.parkTabs a{padding:5px 9px}}
 </style>
-<main><script src="/workspace.js?v=crops1"></script>
-<script src="/hub-view.js"></script><script src="/home.js?v=crops1"></script></main><script src="/echarts.min.js"></script><script src="/hub.js?v=crops1"></script></html>
+<main><script src="/workspace.js?v=ir1"></script>
+<script src="/hub-view.js"></script><script src="/home.js?v=nav4"></script><script>document.getElementById('heading').insertAdjacentHTML('afterend','<nav class="parkTabs" aria-label="园区切换"><a aria-current="page" href="/">智慧温室</a><a id="parkLink" href="/park.html">真实园区</a></nav>')</script></main><script src="/echarts.min.js"></script><script src="/hub.js?v=ir1"></script></html>

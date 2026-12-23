@@ -15,9 +15,11 @@ function probabilities(x,h){
  return e.map(v=>v/s);
 }
 function score(x,h){
- if(!base.references.some(r=>dot(x,r)>=base.cutoff))return {id:-1,error:'无法可靠识别 · 与已知叶片差异较大'};
+ let similarity=-Infinity;
+ for(const r of base.references)similarity=Math.max(similarity,dot(x,r));
+ if(similarity<base.cutoff)return {id:-1,similarity,error:'无法可靠识别 · 与已知叶片差异较大'};
  const p=probabilities(x,h),best=Math.max(...p);
- return best>=base.minimum?{id:p.indexOf(best),p}:{id:-1,p};
+ return {id:best>=base.minimum?p.indexOf(best):-1,p,similarity};
 }
 function fitHead(n){
  const h={weights:base.weights.map(w=>w.slice()),bias:base.bias.slice()};

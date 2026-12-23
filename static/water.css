@@ -1,0 +1,71 @@
+#water{width:min(650px,95vw);max-height:90dvh;background:#0c3532;color:#effff9;overflow:auto;padding:20px}
+#water h2,#water .flow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#water .flow>*{flex:1;min-width:115px}
+#water input,#water select{width:100%;border:1px solid #49877a;background:#082a28;color:white;border-radius:8px;padding:9px;font:inherit}
+#water input[type=checkbox]{width:auto;accent-color:#71efba}
+#water label,#water p{color:#c5e7dc;font-size:14px}
+#water .board{background:#174c42;border-radius:12px;padding:14px;margin:14px 0}
+#water strong{font-size:22px;color:#87ffce}
+#water progress{width:100%;accent-color:#75f8bb}
+#water button{padding:9px 12px;border-radius:8px}
+#water button:disabled{opacity:.5;cursor:not-allowed}
+#waterOpen,#water .primary{background:#8af4c3;color:#073e32;font-weight:700}
+#water #halt{background:#852f30;color:white;border:1px solid #f88}
+#water [hidden]{display:none}
+#waterHistory{max-height:135px;overflow:auto;font-size:13px;line-height:2;color:#bfe2d9}
+#waterMsg{color:#ffda98}
+main#water{width:100%;max-height:none;overflow:visible;padding:0;background:none}
+#water :is(#topLine,#beds,#layout,#demoRules){display:grid;gap:14px;margin-bottom:14px;grid-template-columns:1.3fr 1fr}
+#water #topLine{grid-template-columns:1fr 1fr;max-width:410px}
+#water #beds{grid-template-columns:repeat(4,1fr)}
+#water #beds button{text-align:left;padding:16px;white-space:normal;line-height:1.8}
+#water #beds b{display:block;font-size:19px}
+#water #layout.live{grid-template-columns:1fr}
+#water section{margin:0;min-width:0}
+#water .flow{margin:12px 0}
+#water #rules label{display:block;margin-bottom:6px}
+#water [hidden],#water #beds[hidden],#water #demoRules[hidden]{display:none}
+#water #waterHistory{max-height:205px}
+@media(max-width:850px){#water #layout,#water #demoRules{grid-template-columns:1fr}#water #beds{grid-template-columns:1fr 1fr;gap:8px}#water #beds button{padding:10px}}
+
+main#water h2{justify-content:flex-start;gap:8px;margin-bottom:10px}
+#water #beds button{padding:10px 14px;line-height:1.5}
+#water #topLine{max-width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+#water #topLine select{min-width:0}
+#water section{padding:16px}
+#water .board .flow{margin:0 0 8px}
+#water .board{margin:10px 0;padding:12px}
+#water #goWater{width:100%}
+@media(min-width:851px){
+ main#water{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}
+ #water #topLine,#water #beds{grid-column:1/-1;margin:0}
+ #water #topLine{grid-template-columns:180px 180px}
+ #water #layout,#water #demoRules{grid-column:1/-1;margin:0;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+ #water #demoRules{grid-template-columns:minmax(0,1fr)}
+ #water #layout.live{grid-template-columns:minmax(0,720px);justify-content:center}
+ #water #effectPanel{flex:1;display:flex;flex-direction:column}
+ #water #trend{flex:1;min-height:160px}
+ #water #rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;align-items:center}
+ #water #rules .flow{margin:0}
+ #water #rules .ruleActions{grid-column:1/-1}
+}
+#water #balance,#water #trend{min-width:0;overflow:hidden} #water #wxApply{justify-self:start}
+
+#water .adviceColumn,#water .controlColumn{display:flex;flex-direction:column;min-width:0;gap:14px}
+#water #layout.live .adviceColumn,#water #layout.live #effectPanel{display:none}
+#water #waterHistory{max-height:145px;overflow:auto}
+#water #waterHistory>div{padding:4px 0;border-top:1px solid #ffffff15}
+@media(max-width:850px){
+ #water .adviceColumn,#water .controlColumn{display:contents}
+ #water #analysisPanel{order:1}
+ #water #controlBox{order:2}
+ #water #effectPanel{order:3}
+ #water #historyPanel{order:4}
+}
+@media(min-width:851px){
+ #water #layout:not(.live):has(#trend[hidden]) :is(.adviceColumn,.controlColumn){display:contents}
+ #water #layout:not(.live):has(#trend[hidden]) #analysisPanel{grid-area:1/1/4/2}
+ #water #layout:not(.live):has(#trend[hidden]) #controlBox{grid-area:1/2}
+ #water #layout:not(.live):has(#trend[hidden]) #effectPanel{grid-area:2/2}
+ #water #layout:not(.live):has(#trend[hidden]) #historyPanel{grid-area:3/2}
+}

@@ -1,4 +1,6 @@
 import asyncio
+import tempfile
+from pathlib import Path
 import json
 import unittest
 from types import SimpleNamespace
@@ -8,6 +10,13 @@ from irrigation import ewelink as ew
 
 
 class CloudTest(unittest.TestCase):
+    def setUp(self):
+        folder=tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        cache=patch.object(ew.auth_cache,'FILE',Path(folder.name)/'test.enc')
+        cache.start()
+        self.addCleanup(cache.stop)
+
     @patch.object(ew, 'call')
     def test_flow(self, call):
         self.addCleanup(ew.session.clear)
@@ -39,3 +48,46 @@ class CloudTest(unittest.TestCase):
         self.assertNotIn('beginIndex',call.call_args_list[0].args[1])
         self.assertIn('beginIndex=-4',call.call_args.args[1])
         self.assertIn('familyid=test',call.call_args.args[1])
+
+    @patch.object(ew,'call')
+    def test_remember(self,call):
+        self.addCleanup(ew.session.clear)
+        self.addCleanup(ew.pending.clear)
+        req=SimpleNamespace(json=AsyncMock(return_value=dict(app='test',secret='sample-secret',remember=True)),cookies={})
+        asyncio.run(ew.login(req))
+        state=next(iter(ew.pending))
+        req.cookies['ew_flow']=ew.pending[state][0]
+        call.return_value=dict(at='fake-access',rt='fake-refresh',expire=10)
+        response=ew.callback(req,state,'cn','fake')
+        self.assertTrue(any('Max-Age=7776000' in v and 'HttpOnly' in v for v in response.headers.getlist('set-cookie')))
+        f=ew.auth_cache.FILE
+        self.assertEqual(f.stat().st_mode&0o777,0o600)
+        self.assertNotIn(b'sample-secret',f.read_bytes())
+        sid=ew.session['sid']
+        ew.session.clear()
+        wrong=SimpleNamespace(cookies={'ew_sid':ew.auth_cache.Fernet.generate_key().decode()})
+        with self.assertRaises(ew.HTTPException):
+            ew.authorize(wrong)
+        ew.logout(wrong)
+        self.assertTrue(f.exists())
+        req.cookies['ew_sid']=sid
+        call.return_value=dict(at='new-access',rt='new-refresh')
+        ew.authorize(req)
+        self.assertEqual(call.call_count,2)
+        ew.session.clear()
+        ew.authorize(req)
+        self.assertEqual(ew.session['rt'],'new-refresh')
+        self.assertEqual(call.call_count,2)
+        ew.session.clear()
+        ew.logout(req)
+        self.assertFalse(f.exists())
+        with self.assertRaises(ew.HTTPException):
+            ew.authorize(req)
+
+    def test_expired_or_corrupt(self):
+        sid=ew.auth_cache.Fernet.generate_key().decode()
+        ew.auth_cache.save(dict(app='demo',secret='example',at='a',rt='b',expiry=10,region='cn',until=1,sid=sid))
+        self.assertFalse(ew.auth_cache.restore(sid))
+        self.assertFalse(ew.auth_cache.FILE.exists())
+        ew.auth_cache.FILE.write_bytes(b'bad cache')
+        self.assertFalse(ew.auth_cache.restore(sid))

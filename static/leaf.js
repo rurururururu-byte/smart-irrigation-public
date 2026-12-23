@@ -27,7 +27,9 @@ function extract(source){
  });
  return Array.from(vec);
 }
+let upload=null;
 function reset(){
+ upload=null;el('photoModes').hidden=true;
  feedbackReset();
  el('answer').hidden=true;el('answer').open=false;el('reference').textContent='';
  for(const b of el("choices").children)b.setAttribute("aria-pressed","false");
@@ -36,34 +38,92 @@ function reset(){
 }
 el('clear').onclick=reset;
 document.querySelector('label').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el('file').click()}};
+const gallery=el('gallery');
 el('examples').onclick=()=>{
- el('gallery').hidden=!el('gallery').hidden;
- el('examples').setAttribute('aria-expanded',String(!el('gallery').hidden));
+ gallery.showModal();
+ el('examples').setAttribute('aria-expanded','true');
+};
+el('galleryClose').onclick=()=>gallery.close();
+gallery.onclose=()=>el('examples').setAttribute('aria-expanded','false');
+gallery.onclick=e=>{
+ if(e.target!==gallery)return;
+ const r=gallery.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)gallery.close();
 };
 el('file').onchange=e=>{
  const f=e.target.files[0];if(!f)return;
- reset();recognize(f,sequence,true);
+ reset();countUpload();recognize(f,sequence,true);
 };
-async function recognize(f,token,local=false,example=null){
- if(local)countUpload();
+function switchPhoto(auto){
+ const file=upload;
+ if(!file)return;
+ reset();recognize(file,sequence,true,null,auto);
+}
+el('autoPhoto').onclick=()=>switchPhoto(true);
+el('rawPhoto').onclick=()=>switchPhoto(false);
+function explainScore(name,result){
+ const line=document.createElement('p');
+ const similarity='相似度 '+result.similarity.toFixed(4);
+ line.textContent=name+' · '+similarity+(result.p?
+  '，最高分类评分 '+(Math.max(...result.p)*100).toFixed(1)+'%'+(result.id<0?'，未达到判定线':''):
+  '，低于 '+model.cutoff.toFixed(4)+'，未进入分类');
+ el('scores').append(line);
+}
+async function recognize(f,token,local=false,example=null,auto=true){
  if(!['image/jpeg','image/png'].includes(f.type)||f.size>8388608){el('result').textContent='请选择 8 MB 以内的 JPEG 或 PNG';return}
  try{
   const image=await createImageBitmap(f);
   if(token!==sequence){image.close();return}
   if(Math.min(image.width,image.height)<128){image.close();el('result').textContent='图片尺寸过小，短边至少需要 128 像素';return}
-  ctx.drawImage(image,0,0,256,256);image.close();canvas.hidden=false;el('tip').hidden=true;
+  ctx.drawImage(image,0,0,256,256);canvas.hidden=false;el('tip').hidden=true;
   const issue=quality(ctx.getImageData(0,0,256,256).data);
-  if(issue){el('result').textContent=issue;return}
+  let processed=null;
+  if(local&&!issue){
+   upload=f;
+   processed=auto?prepareLeaf(image):null;
+   if(processed)ctx.drawImage(processed,0,0);
+   el('photoModes').hidden=false;
+   el('autoPhoto').setAttribute('aria-pressed',String(auto));
+   el('rawPhoto').setAttribute('aria-pressed',String(!auto));
+   el('photoNote').textContent=processed?'已提取叶片并等比例居中。若病斑或叶缘缺失，请切换到原图识别。':
+    auto?'未能分离单片叶子，已使用原图识别。建议在素色背景下拍摄单片叶子。':'正在使用原图，未去除背景。';
+  }
+  if(issue){image.close();el('result').textContent=issue;return}
   el('result').textContent='正在检查叶片…';
-  await new Promise(resolve=>setTimeout(resolve,10));if(token!==sequence)return;
+  await new Promise(resolve=>setTimeout(resolve,10));if(token!==sequence){image.close();return}
   let prediction;
-  try{const vec=extract(canvas);prediction=score(vec,activeHead());if(local)await offer(f,vec,prediction,token);if(token!==sequence)return}catch{el('result').textContent='模型运行失败，请刷新页面重试';return}
+  try{
+   let vec=extract(canvas);
+   prediction=score(vec,activeHead());
+   if(local)explainScore(processed?'预处理图':'原图',prediction);
+   if(processed&&prediction.id<0){
+    ctx.clearRect(0,0,256,256);
+    ctx.drawImage(image,0,0,256,256);
+    const rawVec=extract(canvas),raw=score(rawVec,activeHead());
+    explainScore('原图',raw);
+    if(raw.id>=0||(!prediction.p&&raw.p)){
+     vec=rawVec;prediction=raw;
+     el('photoNote').textContent='预处理图未通过判定，当前预览和评分来自原图。';
+    }else{
+     ctx.drawImage(processed,0,0);
+     el('photoNote').textContent='两种方式均未确认类别，当前显示预处理图。可切换到原图查看。';
+    }
+   }
+   if(local)await offer(f,vec,prediction,token);
+   if(token!==sequence)return;
+  }catch{if(token===sequence)el('result').textContent='模型运行失败，请刷新页面重试';return}
+  finally{image.close()}
   if(example && hold[example]){
    el('reference').textContent='PlantVillage 标注 · '+model.labels[hold[example].label]+'（仅供核对，不参与预测）';
    el('answer').hidden=false;
   }
   const {p,error}=prediction;
-  if(error){el('result').textContent=error;return}
+  if(error){
+   el('result').textContent=error;
+   const hint=document.createElement('p');
+   hint.textContent='仅支持番茄、苹果、马铃薯和甜椒的部分叶片状态。若属于这些作物，请在自然散射光下，用素色背景拍一片完整叶子，让叶片占画面大部分。';
+   el('scores').append(hint);return;
+  }
   const best=Math.max(...p);
   el('result').textContent=prediction.id<0?'未确认 · 以下为候选':'最高评分 · '+model.labels[p.indexOf(best)];
   if(prediction.id<0){
@@ -86,35 +146,24 @@ function activate(m){
   for(const v of [m.labels[i],n,line[i],line.at(-1),(100*line[i]/n).toFixed(1)+'%'])row.insertCell().textContent=v;
  });
  const files=m.gallery;
- const pages=Math.ceil(files.length/12);
+
  el('total').textContent='共 '+files.length+' 张';
  files.forEach((file,i)=>{
   const id=String(i+1).padStart(2,'0');
   const b=document.createElement('button'),img=new Image();
-  img.dataset.src='/leaf-examples/'+file;img.alt='';b.append(img,'示例 '+id);
+  img.loading='lazy';img.src='/leaf-examples/'+file;img.alt='';b.append(img,'示例 '+id);
   b.onclick=async()=>{
+   gallery.close();
    reset();const token=sequence;b.setAttribute('aria-pressed','true');
    try{
-    const response=await fetch(img.dataset.src);
+    const response=await fetch(img.src);
     if(!response.ok)throw Error();
     const file=await response.blob();
-    if(token===sequence)await recognize(file,token,false,img.dataset.src.split('/').pop());
+    if(token===sequence)await recognize(file,token,false,img.src.split('/').pop());
    }catch{if(token===sequence)el('result').textContent='示例加载失败，请重试'}
   };
   el('choices').append(b);
  });
- let page=0;
- function turn(n){
-  page=Math.min(pages-1,Math.max(0,n));
-  [...el('choices').children].forEach((b,i)=>{
-   b.hidden=Math.floor(i/12)!==page;
-   const img=b.firstChild;
-   if(!b.hidden&&!img.hasAttribute('src'))img.src=img.dataset.src;
-  });
-  el('page').textContent=(page+1)+' / '+pages;
-  el('prev').disabled=page===0;el('next').disabled=page===pages-1;
- }
- el('prev').onclick=()=>turn(page-1);el('next').onclick=()=>turn(page+1);turn(0);
  el('examples').disabled=false;el('file').disabled=false;reset()
 }
 async function init(){

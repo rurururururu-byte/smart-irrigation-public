@@ -5,12 +5,32 @@
 body{margin:0 auto;padding:3% 5%;max-width:1020px;background:#f5f6ee;color:#183e32;font:16px/1.65 system-ui}
 a{color:#17654d}main{display:grid;grid-template-columns:1fr 1fr;gap:18px}section{background:white;padding:24px;border-radius:18px;border:1px solid #dae3d8;margin:16px 0}main section{margin:0}
 h1,h2{margin:12px 0 6px}h2{font-size:19px}p,small{color:#50675e}button,label{font:inherit;border:1px solid #c9dacf;border-radius:8px;padding:8px 15px;cursor:pointer;background:white;color:inherit}label{display:inline-block;color:white;background:#135b44}canvas{width:100%;max-height:300px;object-fit:contain}#view{background:#edf3e9;min-height:220px;display:grid;place-items:center;margin-bottom:16px;border-radius:12px}#result{font-size:24px;display:block;margin:10px 0}progress{width:100%;accent-color:#207958;height:18px;display:block;margin:0 0 12px}table{width:100%;text-align:center;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #dde6da}td.good{background:#def0e3;font-weight:bold}#file{max-width:100%}summary{cursor:pointer}@media(max-width:695px){main{grid-template-columns:1fr}}
-#choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}#choices button{padding:5px;font-size:14px}#choices img{display:block;width:100%;border-radius:5px;margin-bottom:4px}#choices button[aria-pressed=true],#examples[aria-expanded=true]{background:#e0f2e6;border-color:#135b44}button,label{margin-bottom:5px}#choices button:hover{border-color:#135b44}#pager{display:flex;align-items:center;justify-content:space-between;margin:10px 0}#pager button:disabled{opacity:.4;cursor:default}#choices button[hidden]{display:none}#choices img{aspect-ratio:1}canvas[hidden]{display:none}#scope{font-size:14px}#scores{font-variant-numeric:tabular-nums}#view{overflow:hidden}#feedback,#stats,#batchStats{padding:14px;background:#edf5ee;border-radius:10px;margin:12px 0}button:disabled{opacity:.45;cursor:default}button.primary{background:#135b44;color:white}select{font:inherit;max-width:100%;padding:8px;border-radius:7px}#matrixBox,#versions,#attempts{overflow:auto}#matrixBox table{font-size:13px;min-width:660px}#matrixBox td:first-child{text-align:left;white-space:nowrap}#errors img{width:74px;height:74px;display:block;margin:auto}#errors button{font-size:13px;margin:5px}#notice{color:#93420c}#curve{width:100%;height:145px}#feedback[hidden],details:not([open])>*:not(summary){display:none}#lab button{margin-right:6px}#lab label{background:transparent;color:inherit;border:0;padding:4px}#lab input{accent-color:#135b44}</style>
-<body><link rel="stylesheet" href="/workspace.css"><script src="/workspace.js"></script><h1>作物叶片识别</h1>
+#choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}#choices button{padding:5px;font-size:14px}#choices img{display:block;width:100%;border-radius:5px;margin-bottom:4px}#choices button[aria-pressed=true],#examples[aria-expanded=true]{background:#e0f2e6;border-color:#135b44}button,label{margin-bottom:5px}#choices button:hover{border-color:#135b44}#choices img{aspect-ratio:1}canvas[hidden]{display:none}#scope{font-size:14px}#scores{font-variant-numeric:tabular-nums}#view{overflow:hidden}#feedback,#stats,#batchStats{padding:14px;background:#edf5ee;border-radius:10px;margin:12px 0}button:disabled{opacity:.45;cursor:default}button.primary{background:#135b44;color:white}select{font:inherit;max-width:100%;padding:8px;border-radius:7px}#matrixBox,#versions,#attempts{overflow:auto}#matrixBox table{font-size:13px;min-width:660px}#matrixBox td:first-child{text-align:left;white-space:nowrap}#errors img{width:74px;height:74px;display:block;margin:auto}#errors button{font-size:13px;margin:5px}#notice{color:#93420c}#curve{width:100%;height:145px}#feedback[hidden],details:not([open])>*:not(summary){display:none}#lab button{margin-right:6px}#lab label{background:transparent;color:inherit;border:0;padding:4px}#lab input{accent-color:#135b44}
+html:has(#gallery[open]){overflow:hidden}
+#gallery{width:min(870px,94vw);max-width:none;max-height:86vh;max-height:86dvh;padding:0;border:1px solid #40666b;border-radius:18px;background:#10292f;color:#effffa;box-shadow:0 24px 80px #0008}
+#gallery[open]{display:flex;flex-direction:column}
+#gallery::backdrop{background:#020f14bd;backdrop-filter:blur(4px)}
+#gallery .galleryHead{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #315057}
+#gallery strong{display:block;font-size:19px}
+#galleryClose{margin:0;padding:0;width:36px;height:36px;font-size:24px;line-height:1}
+#gallery #choices{overflow-y:auto;overscroll-behavior:contain;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:16px;gap:12px;scrollbar-color:#50857d transparent}
+#gallery #choices button{min-width:0;margin:0}
+#gallery>small{padding:10px 20px;border-top:1px solid #315057}
+@media(max-width:650px){#gallery #choices{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px}}
+</style>
+<body class="module leaf"><link rel="stylesheet" href="/workspace.css?v=nav4"><link rel="stylesheet" href="/modules.css?v=1"><script src="/workspace.js?v=ir1"></script><h1>作物叶片识别</h1>
 <p>选一张叶片居中、背景简单的单叶照片。图片只在当前浏览器内处理，不上传、不保存原图。确认标注后仅在此浏览器保留特征和反馈。</p>
 <p id="scope"></p><main><section><div id="view"><span id="tip">在这里预览叶片</span><canvas width="256" height="256" hidden></canvas></div>
-<label for="file" tabindex="0">上传本地图片</label> <button id="examples" aria-expanded="false" aria-controls="gallery" disabled>选择示例图片</button> <button id="clear">清除</button><input id="file" type="file" accept="image/png,image/jpeg" hidden disabled><p>支持 JPEG、PNG，短边至少 128 像素，最大 8 MB。</p>
-<div id="gallery" hidden><small><span id="total"></span> · 点击图片查看识别结果</small><div id="choices"></div><div id="pager"><button id="prev">上一页</button><span id="page" aria-live="polite"></span><button id="next">下一页</button></div><small>留出测试集 · <a href="/leaf-examples/sources.txt">图片来源与许可</a></small></div></section>
+<div id="photoModes" hidden>
+<button id="autoPhoto" aria-pressed="true">自动预处理</button>
+<button id="rawPhoto" aria-pressed="false">原图识别</button>
+<p id="photoNote" role="status"></p></div>
+<label for="file" tabindex="0">上传本地图片</label> <button id="examples" aria-haspopup="dialog" aria-expanded="false" aria-controls="gallery" disabled>选择示例图片</button> <button id="clear">清除</button><input id="file" type="file" accept="image/png,image/jpeg" hidden disabled><p>支持 JPEG、PNG，短边至少 128 像素，最大 8 MB。</p>
+<dialog id="gallery" aria-labelledby="galleryTitle">
+<div class="galleryHead"><div><strong id="galleryTitle">选择示例图片</strong><small><span id="total"></span> · 点击图片查看识别结果</small></div>
+<button id="galleryClose" aria-label="关闭图库" autofocus>×</button></div>
+<div id="choices"></div><small>留出测试集 · <a href="/leaf-examples/sources.txt">图片来源与许可</a></small>
+</dialog></section>
 <section><h2>模型评分</h2><strong id="result" role="status">正在加载模型…</strong><div id="scores"></div><details id="answer" hidden><summary>核对示例的真实标签</summary><p id="reference"></p></details><div id="feedback" hidden><b>本次识别是否正确？</b><p><button id="yes" class="primary">识别正确</button> <button id="no">纠正或补标</button> <button id="skip">无法确定</button></p><div id="fix" hidden><select id="truth" aria-label="真实类别"></select> <button id="save">确认加入训练库</button></div><small>只标注能确认的支持类别。范围外图片请选择无法确定。</small></div><p id="notice" role="status"></p><p>仅比较支持的类别。评分未经校准，范围外图片仍可能被误判。仅作课程实验，不用于确诊或自动控制。</p></section></main>
 <section id="lab">
 <h2>本机训练中心</h2><div id="stats"></div>
@@ -29,4 +49,4 @@ h1,h2{margin:12px 0 6px}h2{font-size:19px}p,small{color:#50675e}button,label{fon
 <table><thead><tr><th>实际类别</th><th>测试数</th><th>判对数</th><th>拒识</th><th>召回率</th></tr></thead><tbody id="matrix"></tbody></table>
 <p>扩容模型使用 1,567 张训练图。浏览器复验 125 张，正确 98 张、错误 5 张、拒识 22 张。另测 30 张未支持的草莓叶片，25 张拒识、5 张误判。尚未验证校园现场拍摄效果。</p>
 <small><a href="https://github.com/spMohanty/PlantVillage-Dataset">PlantVillage · Mohanty 等</a>　<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>　四种作物子集 · MobileNet V1 迁移学习。</small></section>
-<script src="/vision/runtime.js"></script><script src="/vision/tf.min.js"></script><script src="feedback.js?v=3"></script><script src="leaf.js?v=12"></script></html>
+<script src="/vision/runtime.js"></script><script src="/vision/tf.min.js"></script><script src="feedback.js?v=4"></script><script src="/leaf-preprocess.js?v=2"></script><script src="leaf.js?v=15"></script></html>

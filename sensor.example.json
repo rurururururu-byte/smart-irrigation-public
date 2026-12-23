@@ -1,0 +1,6 @@
+{
+  "confirmed": false, "port": "", "baud": 9600, "slave": null, "plot": "",
+  "points": {
+    "soil.moisture": {"address": null, "scale": null, "signed": false, "function": 3}
+  }
+}

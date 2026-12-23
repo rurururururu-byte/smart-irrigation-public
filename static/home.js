@@ -13,11 +13,6 @@ const paths={
  wave:'M2 12h5l3-8 4 16 3-8h5',
 };
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
-const bar=document.querySelector('.ag-work');
-bar.querySelector('.ag-brand').innerHTML=icon('leaf')+'<b>智慧农业监测中心</b>';
-bar.insertAdjacentHTML('beforeend','<button id="full" aria-label="切换全屏" title="切换全屏">'+icon('expand')+'</button>');
-$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('full').hidden=true}};
-if(!document.fullscreenEnabled)$('full').hidden=true;
 const header=document.querySelector('header');
 header.firstElementChild.innerHTML='<h1 id="heading"></h1>';
 const timeline=document.querySelector('.timeline');
@@ -170,7 +165,7 @@ window.updateHome=({zones,bad,z,n,r,sum,status,pct,quality,headline,advice,url,t
    <div class="ticks" aria-label="连续三次低于启动阈值触发">${[1,2,3].map(i=>'<i class="'+(r.count>=i?'met':'')+'"></i>').join('')}</div>`;
  $('brief').innerHTML=bad.length?bad.map(x=>{
    const key=x.id.split('/')[1],row=x.rows[n];
-   return `<a class="notice amber" href="${url('/decision.html',{zone:key})}">${icon('alert')}<div><b>${key} 区 · ${quality(row)}</b><small>${time(row.t)} · ${row.reason}</small></div></a>
+   return `<a class="notice amber" href="${url('/strategy.html',{zone:key})}">${icon('alert')}<div><b>${key} 区 · ${quality(row)}</b><small>${time(row.t)} · ${row.reason}</small></div></a>
    <a class="try" href="${url('/lab.html',{zone:key})}">定位异常时刻 ↗</a>`;
  }).join(''):`<div class="notice">${icon('check')}<div><b>三区均无异常</b><small>${time(r.t)} · 当前采样点</small></div></div>
    <a class="try" href="${url('/',{fault:'漂移',zone:'A',step:4})}">演示 A 区漂移告警 →</a>`;

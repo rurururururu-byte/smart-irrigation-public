@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="/soil.css?v=4">
+<title>真实园区 · 综合驾驶舱</title>
+<link rel="stylesheet" href="/workspace.css?v=nav4"><link rel="stylesheet" href="/hub.css"><link rel="stylesheet" href="/home.css?v=zones3"><link rel="stylesheet" href="/park.css?v=6">
+<main><script src="/workspace.js?v=ir1"></script>
+<header><div></div><div class="tools"><small id="stamp" role="status"></small><button id="waterOpen">智能灌溉</button><a href="#soil">现场监测 ↓</a><button id="refresh">刷新设备</button><a href="/cloud.html">设备管理 ↗</a></div></header>
+<div id="overview">
+<div class="stage">
+<div class="side left">
+<section><h2>园区设备 <small>共享清单</small></h2><div id="valves"></div></section>
+<section><h2>四路开关 <small id="source"></small></h2><div id="metrics"></div></section>
+<section><h2>当前告警 <a href="#details">全部设备 ↗</a></h2><div id="brief"></div></section>
+</div>
+<div id="campus"><div class="mapname">真实园区　·　点位示意</div><div id="pins"></div>
+<div id="zoneMenu" hidden><div><b id="zoneMenuTitle"></b><button id="dismissZone" aria-label="关闭">×</button></div><button id="waterPin">智能灌溉 →</button><button id="showZone">在驾驶舱查看 →</button><button id="inspect">进入设备详情 ↗</button></div>
+<div id="timebox"><div class="ends"><span>00:00</span><span>24 小时定时计划 · 北京时间</span><span>24:00</span></div><div id="axis"></div><div id="axisText"></div></div></div>
+<div class="side right">
+<section><h2>分区监测 <span id="focusZone"></span></h2><div id="info"></div></section>
+<section><h2>定时任务 <a id="tasks" href="#details">全部任务 ↗</a></h2><div id="summary"></div></section>
+<section><h2>操作记录 <button id="logs">查询记录</button></h2><div id="recent" role="status"></div></section>
+</div></div>
+<div class="analytics">
+<section><h2>地块运行概况 <small>点击切换</small></h2><div id="zones"></div></section>
+<section class="water"><h2>计划开启时长 <small>分钟 · 每天</small></h2><div id="durations"></div></section>
+<section class="curve"><h2>园区定时计划 <small>不代表实际执行</small></h2><div id="schedule"></div></section>
+<section class="archive"><h2>视频巡检 <a href="https://web.coolkit.cn/" rel="noreferrer" target="_blank">易微联网页版 ↗</a></h2><div id="cams"></div></section>
+</div></div>
+<section id="soil" style="margin-top:14px;background:linear-gradient(125deg,#195848,#0c3937)">
+<h2>现场监测 <span><button id="soilLive" aria-pressed="true">现场采集</button> <button id="soilDemo" aria-pressed="false">模拟演示</button></span></h2>
+<div id="soilState" role="status">正在读取…</div>
+<div id="soilValues" hidden>最多显示最近 120 次采集 · 北京时间 · 缺测处断线</div>
+<div id="soilChart" hidden></div>
+<div class="soilFoot"><span id="soilAdvice"></span><details id="soilSource" hidden><summary>模拟依据</summary>
+环境曲线取自 <a href="https://data.mendeley.com/datasets/35wh56287y" target="_blank" rel="noopener">帕尔马番茄田</a>，按当地时刻汇总中位数并插值，只借用变化趋势。白桑、花卉甲区、扶桑参考 <a href="https://wucols.ucdavis.edu/" target="_blank" rel="noopener">WUCOLS III</a> 第 1–4 区中、低、中需水等级，演示系数取 0.5、0.2、0.5。蓝莓参考<a href="https://doi.org/10.1080/15538362.2010.510419" target="_blank" rel="noopener">南高丛蓝莓研究</a>年均系数 0.84。品种和系数未经现场校准。横轴为北京时间，环境每秒推进 1 分钟，灌溉按实际秒数计时。</details></div>
+</section>
+<section id="details"><h2>设备详情与控制 <a href="#overview">返回驾驶舱 ↑</a></h2><div id="syncState" role="status"></div><details id="changeBox" hidden style="margin:12px 0"><summary style="cursor:pointer">同步变更记录 · <span id="changeCount">0</span></summary><small>本次授权最近 100 条，按北京时间记录发现变化的时刻。仅比较云端快照，不代表开关执行。</small><div id="changeLines" style="max-height:260px;overflow:auto;overflow-wrap:anywhere"></div></details><strong id="status"></strong><div id="security" hidden><button id="passwordBtn"></button><small>每次操作单独验证，密码不能解除现场锁定。</small><div id="opResult" role="status"></div></div><ul id="list"></ul><div id="actions" hidden><a href="/cloud.html">管理本机授权 ↗</a></div></section>
+</main><dialog id="opDialog"><form id="opForm" method="dialog"><h2 id="opTitle"></h2><p id="opNotice"></p><input id="opPassword" type="password" autocomplete="off" required minlength="10" maxlength="128" placeholder="控制密码" aria-label="控制密码"><input id="opAgain" type="password" autocomplete="new-password" placeholder="再次输入控制密码" aria-label="确认密码"><p role="alert" id="opError"></p><button id="opSubmit"></button> <button type="button" id="cancelOp" onclick="this.closest('dialog').close()">取消</button></form></dialog>
+<script src="/echarts.min.js"></script><script src="/soil.js?v=6"></script><script src="/operator.js"></script><script src="/device-list.js?v=nav4"></script><script src="/park.js?v=ir1"></script></html>

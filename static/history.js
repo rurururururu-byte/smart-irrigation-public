@@ -4,7 +4,7 @@ const fields={
  rh:['空气湿度','%RH'],co2:['二氧化碳','ppm'], meter:['水表读数','原始值'],gdd:['生长度日','GDD']
 }
 for(const [key,[name]] of Object.entries(fields)) $('metric').add(new Option(name,key))
-const chart=echarts.init($('chart'))
+const chart=echarts.init($('chart'),'agriculture')
 const buttons=[...$('zones').children]
 let zone=farmZone, generation=0
 buttons.forEach(b=>b.onclick=()=>{zone=b.textContent[0];load()})
@@ -40,14 +40,14 @@ async function load(){
    if(prev!==null && t-prev>(day?1200000:86400000))points.push([(prev+t)/2,null])
    points.push([t,v,s,n]);prev=t
   }
-  const color=meter?'#2873aa':'#14765a'
+  const color=meter?'#88c6ff':'#68edc5'
   chart.setOption({animation:false,useUTC:true,grid:{left:58,right:32,top:32,bottom:62},
    tooltip:{trigger:'axis',confine:true,formatter:params=>{
     const p=params[0]?.data
     return p?.[2]?p[2].replace('T',' ')+'<br>'+name+'　'+(p[1]===null?'缺测':fmt(p[1])+' '+unit)+'<br>有效读数　'+p[3]:'缺测'
    }},
    xAxis:{type:'time',axisLabel:{hideOverlap:true,formatter:day?'{HH}:{mm}':'{MM}/{dd}'}},
-   yAxis:{type:'value',scale:true,splitLine:{lineStyle:{color:'#edf1ed'}}},
+   yAxis:{type:'value',scale:true,splitLine:{lineStyle:{color:'#2b4951'}}},
    dataZoom:[{type:'inside',zoomOnMouseWheel:'ctrl'},{height:16,bottom:6,borderColor:'transparent',fillerColor:'#82bca844'}],
    series:[{type:'line',data:points,showSymbol:!day||values.length<10,symbol:'circle',symbolSize:6,
     color,lineStyle:{width:2},areaStyle:{opacity:.08},connectNulls:false}]},true)
