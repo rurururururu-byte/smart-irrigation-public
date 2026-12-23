@@ -6,12 +6,19 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
  p.setDefaultTimeout(4000);
  const base='http://127.0.0.1:'+process.argv[3];
- for(const width of [1440,390]){
+ for(const width of [1440,1024,654,390]){
   await p.setViewportSize({width,height:900});
   await p.goto(base+'/?zone=C&step=5&policy=短脉冲&fault=正常');
   for(const z of 'ABC'){
    await p.waitForSelector('#past a');
    await p.click('#pin'+z);
+   const layout=await p.evaluate(()=>{
+    const rect=id=>document.getElementById(id).getBoundingClientRect();
+    const menu=rect('zoneMenu'),area=rect('campus'),first=rect('showZone'),second=rect('enterZone');
+    return first.bottom<=second.top && menu.left>=area.left && menu.right<=area.right+1 &&
+     menu.top>=area.top && menu.bottom<=area.bottom+1 && getComputedStyle(document.getElementById('zoneMenu')).position==='absolute';
+   });
+   assert(layout,'分区菜单应在园区范围内纵向排列');
    if(z==='A')await p.screenshot({path:process.argv[4]+'/menu'+width+'.png',fullPage:true});
    await p.keyboard.press('Escape');assert(await p.isHidden('#zoneMenu'));
    const before=await p.inputValue('#zone');
