@@ -19,7 +19,7 @@ bar.insertAdjacentHTML('beforeend','<button id="full" aria-label="切换全屏" 
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('full').hidden=true}};
 if(!document.fullscreenEnabled)$('full').hidden=true;
 const header=document.querySelector('header');
-header.firstElementChild.innerHTML='<h1 id="heading"></h1><span class="live">教学仿真</span>';
+header.firstElementChild.innerHTML='<h1 id="heading"></h1>';
 const timeline=document.querySelector('.timeline');
 $('overview').innerHTML=`
  <div class="stage">
@@ -28,7 +28,7 @@ $('overview').innerHTML=`
    <section><h2>阀门状态 <small>仿真</small></h2><div id="valves"></div></section>
    <section><h2>当前告警 <a id="center">全部记录 ↗</a></h2><div id="brief"></div></section>
   </div>
-  <div id="campus"><div class="mapname">${icon('map')} 温室园区 <small>仿真示意</small></div><div id="pins"></div><div id="timebox"></div></div>
+  <div id="campus"><div class="mapname">${icon('map')} 温室园区</div><div id="pins"></div><div id="timebox"></div></div>
   <div class="side right">
    <section><h2>分区监测 <span id="focusZone"></span></h2><div id="metrics"></div></section>
    <section><h2>智能决策 <a id="more">判断依据 ↗</a></h2><div id="summary"></div></section>
@@ -47,7 +47,7 @@ $('reset').textContent='重置';
 const keys=['A','B','C'];
 for(const key of keys){
  const b=document.createElement('button');b.id='pin'+key;b.className='pin';
- b.onclick=()=>{$('zone').value=key;$('zone').dispatchEvent(new Event('change'))};
+ b.onclick=()=>{if(key==='A'){location.href='/greenhouse.html'+location.search;return} $('zone').value=key;$('zone').dispatchEvent(new Event('change'))};
  $('pins').append(b);
 }
 // Null readings break a line, including when the first sample is missing.
@@ -108,7 +108,8 @@ window.updateHome=({zones,bad,z,n,r,sum,status,pct,quality,headline,advice,url,t
    const b=x.rows[n],k=keys[i],pin=$('pin'+k);
    pin.setAttribute('aria-pressed',z===k);
    pin.classList.toggle('risk',bad.includes(x));
-   pin.innerHTML='<span>'+k+' 区</span> '+pct(b.v);
+   pin.innerHTML='<span>'+k+' 区</span> '+pct(b.v)+(k==='A'?' ↗':'');
+   if(k==='A')pin.title='进入 A 区番茄温室';
    const state=bad.includes(x)?quality(b):status(b);
    return `<a class="zoneRow" href="${url('/',{zone:k})}" data-zone="${k}" aria-current="${z===k}">
      <b>${k} 区</b><span>${pct(b.v)}</span><small class="${bad.includes(x)?'amber':b.active?'mint':''}">${state}</small></a>`;
@@ -133,7 +134,8 @@ $('zones').onclick=e=>{
  const link=e.target.closest('[data-zone]');
  if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  e.preventDefault();
- $('pin'+link.dataset.zone).click();
+ $('zone').value=link.dataset.zone;
+ $('zone').dispatchEvent(new Event('change'));
  $('zones').querySelector('[aria-current=true]').focus({preventScroll:true});
 };
 window.showPast=(z,h,b,m,x)=>{
