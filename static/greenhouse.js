@@ -9,7 +9,15 @@ const row=(a,b)=>`<div class="row"><small>${a}</small><b>${b}</b></div>`;
 const nav=document.querySelector('.ag-work');
 nav.querySelector('.ag-brand').innerHTML='<b>智慧农业监测中心</b>';
 nav.querySelector('.ag-links a').setAttribute('aria-current','page');
-$('back').href='/'+location.search;
+const zone=farmZone;
+const crop={A:'番茄',B:'甜椒',C:'马铃薯'}[zone];
+document.title=zone+' 区'+crop+'温室 · 智慧农业';
+document.querySelector('h1').innerHTML='智慧温室 '+zone+' 区 <span>'+crop+'种植环境调控</span>';
+$('leaf').search=document.querySelector('footer a').search='?zone='+zone;
+const origin=new URLSearchParams(params);
+if(['A','B','C'].includes(origin.get('fromZone')))origin.set('zone',origin.get('fromZone'));
+origin.delete('fromZone');
+$('back').href='/?'+origin;
 let data,run,chart,timer,mode='climate',selected=-1,commands=[],seen=new Set();
 const step=()=>+$('step').value;
 const offline=r=>['离线','断电'].includes(r.fault);
@@ -61,14 +69,14 @@ async function historical(){
  note.hidden=false;note.textContent='正在读取帕尔马历史库…';chart.clear();
  try{
   if(!historyCache.has(key))historyCache.set(key,Promise.all(keys.map(async metric=>{
-   const res=await fetch('/api/history?zone=A&metric='+metric);
+   const res=await fetch('/api/history?zone='+zone+'&metric='+metric);
    if(!res.ok)throw Error(res.status);
    return (await res.json()).points;
   })));
   const lists=await historyCache.get(key);
   if(days!==+$('period').value||key!==(mode==='soil'?'soil':'air,rh'))return;
   const dates=lists[0].slice(-days).map(x=>x[0]);
-  note.textContent='帕尔马 · '+(mode==='soil'?'A 区土壤':'园区共享气象')+' · '+dates[0]+' 至 '+dates.at(-1);
+  note.textContent='帕尔马 · '+(mode==='soil'?zone+' 区土壤':'园区共享气象')+' · '+dates[0]+' 至 '+dates.at(-1);
   chart.setOption({animation:false,textStyle:{color:'#abc9cc'},tooltip:{trigger:'axis',confine:true},legend:{textStyle:{color:'#bdd9da'}},
    grid:{top:30,left:42,right:39,bottom:22},xAxis:{type:'category',data:dates,axisLabel:{formatter:v=>v.slice(5)}},
    yAxis:keys.map((_,i)=>({type:'value',scale:true,splitNumber:3,splitLine:{show:!i,lineStyle:{color:'#274449'}}})),
@@ -96,7 +104,7 @@ function plot(frames,n){
 }
 function render(){
  const n=step(),r=run.rows[n],frames=run.rows.map(sample),s=frames[n],fault=$('fault').value;
- const q='?'+new URLSearchParams({zone:'A',policy:$('policy').value,fault,step:n});
+ const q='?'+new URLSearchParams({zone,policy:$('policy').value,fault,step:n});
  history.replaceState(null,'',location.pathname+q);
  for(const link of nav.querySelectorAll('a'))link.search=q;
  $('alerts').href='/alerts.html'+q;$('decision').href='/decision.html'+q;$('lab').href='/lab.html'+q;
@@ -119,11 +127,12 @@ function render(){
  $('alarm').innerHTML=issue?`<b class="amber">${time(n)} · ${r.locked?'回执待核验':r.reason}</b><p>${r.locked?'保持锁定，核验流量与阀位。':r.fault==='重复回执'?'已忽略重复回执。':'检查设备和读数，恢复后重新评估。'}</p><button id="ack">${seen.has(key)?'已阅 · 保护状态不变':'标记已阅'}</button>`:
  '<b class="mint">当前无异常</b><p>最近采样 '+time(n)+'　·　每 10 分钟一次</p><button id="demo">查看漂移案例 →</button>';
  if(issue)$('ack').onclick=()=>{stop();seen.add(key);render()};
+ else if(zone!=='A')$('demo').replaceWith(Object.assign(document.createElement('small'),{textContent:'漂移案例位于 A 区'}));
  else $('demo').onclick=()=>{$('fault').value='漂移';$('step').value=4;switchRun()};
  const paused=actionAt(4,n)===0;
  $('advice').innerHTML=`<h3 class="${unsafe(r)?'amber':'mint'}">${unsafe(r)?'暂停灌溉，等待核验':paused?'本页已暂停滴灌':s.active?'滴灌运行中':'当前未灌溉'}</h3><p>原策略 · ${r.reason}</p>`+
  row('启动阈值',pct(r.limit))+row('连续低墒',r.count+' 次')+row('全日回放确认量',run.litres+' L')+'<p>调节设备不改写原回放的土壤读数与水量。</p>';
- $('crop').innerHTML=row('温室作物','番茄 · '+r.stage);
+ $('crop').innerHTML=row('温室作物',crop+' · '+r.stage);
  $('stages').innerHTML=['苗期','开花','膨果'].map(v=>'<span class="'+(r.stage===v?'active':'')+'">'+v+'</span>').join('');
  const log=run.rows.slice(0,n+1).flatMap((b,i)=>b.action!=='保持'||unsafe(b)?[{n:i,msg:'策略 · '+b.action+' / '+b.reason}]:[])
  .concat(commands.filter(c=>c.n<=n).map(c=>({n:c.n,msg:devices[c.k]+' · '+(c.value==null?'恢复自动':c.k===4?'暂停':c.value+'%')})));
@@ -132,7 +141,7 @@ function render(){
  plot(frames,n);
 }
 function switchRun(){
- stop();commands=[];run=data.find(x=>x.id===[$('fault').value,'A',$('policy').value].join('/'));
+ stop();commands=[];run=data.find(x=>x.id===[$('fault').value,zone,$('policy').value].join('/'));
  $('tip').textContent='手动调节从当前时刻生效。切换策略或场景后恢复自动。';render();
 }
 async function init(){

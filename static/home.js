@@ -45,11 +45,61 @@ $('timebox').append(timeline);
 timeline.insertAdjacentHTML('beforebegin','<div class="ends"><span>00:00</span><span>24 小时回放</span><span>24:00</span></div>');
 $('reset').textContent='重置';
 const keys=['A','B','C'];
+const menu=document.createElement('div');
+menu.id='zoneMenu';
+menu.hidden=true;
+menu.setAttribute('role','group');
+menu.setAttribute('aria-labelledby','zoneMenuTitle');
+menu.innerHTML=`<div><b id="zoneMenuTitle"></b><button id="dismissZone" aria-label="关闭分区选项">×</button></div>
+ <button id="showZone">在驾驶舱查看 <span>→</span></button>
+ <a id="enterZone">进入温室详情 <span>↗</span></a>`;
+$('campus').append(menu);
+let trigger;
+function closeMenu(restore=false){
+ if(menu.hidden)return;
+ menu.hidden=true;
+ trigger.setAttribute('aria-expanded','false');
+ if(restore)trigger.focus({preventScroll:true});
+}
+function placeMenu(){
+ if(menu.hidden)return;
+ const box=$('campus').getBoundingClientRect(),pin=trigger.getBoundingClientRect();
+ const x=pin.left-box.left+(pin.width-menu.offsetWidth)/2;
+ const y=pin.bottom-box.top+8;
+ menu.style.left=Math.max(5,Math.min(x,box.width-menu.offsetWidth-5))+'px';
+ menu.style.top=(y+menu.offsetHeight<box.height?y:Math.max(4,pin.top-box.top-menu.offsetHeight-8))+'px';
+}
 for(const key of keys){
  const b=document.createElement('button');b.id='pin'+key;b.className='pin';
- b.onclick=()=>{if(key==='A'){location.href='/greenhouse.html'+location.search;return} $('zone').value=key;$('zone').dispatchEvent(new Event('change'))};
+ b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','zoneMenu');
+ b.onclick=()=>{
+  if(trigger===b&&!menu.hidden)return closeMenu(true);
+  closeMenu();trigger=b;
+  b.setAttribute('aria-expanded','true');
+  $('zoneMenuTitle').textContent=key+' 区温室';
+  menu.hidden=false;placeMenu();
+  $('showZone').focus({preventScroll:true});
+ };
  $('pins').append(b);
 }
+function selectZone(key){
+ $('zone').value=key;
+ $('zone').dispatchEvent(new Event('change'));
+}
+$('showZone').onclick=()=>{closeMenu(true);selectZone(trigger.id.slice(-1))};
+$('dismissZone').onclick=()=>closeMenu(true);
+document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!$('pins').contains(e.target))closeMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu(true)});
+document.addEventListener('focusin',e=>{if(!menu.contains(e.target)&&!$('pins').contains(e.target))closeMenu()});
+window.addEventListener('resize',placeMenu);
+function updateDetailLink(){
+ if(!trigger)return;
+ const q=new URLSearchParams(location.search);
+ q.set('fromZone',$('zone').value);q.set('zone',trigger.id.slice(-1));
+ $('enterZone').href='/greenhouse.html?'+q;
+}
+menu.querySelector('a').addEventListener('click',updateDetailLink);
+$('pins').addEventListener('click',updateDetailLink);
 // Null readings break a line, including when the first sample is missing.
 function spark(series,id,mark=-1){
  const values=series.flat().filter(Number.isFinite);
@@ -77,6 +127,7 @@ function spark(series,id,mark=-1){
    }).join('')}</svg>`;
 }
 window.updateHome=({zones,bad,z,n,r,sum,status,pct,quality,headline,advice,url,time})=>{
+ updateDetailLink();
  $('region').textContent=z+' 区 · '+time(r.t);
  const selected=zones[keys.indexOf(z)];
  const risk=bad.includes(selected);
@@ -108,8 +159,8 @@ window.updateHome=({zones,bad,z,n,r,sum,status,pct,quality,headline,advice,url,t
    const b=x.rows[n],k=keys[i],pin=$('pin'+k);
    pin.setAttribute('aria-pressed',z===k);
    pin.classList.toggle('risk',bad.includes(x));
-   pin.innerHTML='<span>'+k+' 区</span> '+pct(b.v)+(k==='A'?' ↗':'');
-   if(k==='A')pin.title='进入 A 区番茄温室';
+   pin.innerHTML='<span>'+k+' 区</span> '+pct(b.v)+' ▾';
+   pin.title='查看 '+k+' 区选项';
    const state=bad.includes(x)?quality(b):status(b);
    return `<a class="zoneRow" href="${url('/',{zone:k})}" data-zone="${k}" aria-current="${z===k}">
      <b>${k} 区</b><span>${pct(b.v)}</span><small class="${bad.includes(x)?'amber':b.active?'mint':''}">${state}</small></a>`;
@@ -134,8 +185,7 @@ $('zones').onclick=e=>{
  const link=e.target.closest('[data-zone]');
  if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  e.preventDefault();
- $('zone').value=link.dataset.zone;
- $('zone').dispatchEvent(new Event('change'));
+ selectZone(link.dataset.zone);
  $('zones').querySelector('[aria-current=true]').focus({preventScroll:true});
 };
 window.showPast=(z,h,b,m,x)=>{

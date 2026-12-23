@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({executablePath:process.argv[2]});try{
 const p=await b.newPage({viewport:{width:1440,height:900}});const errors=[];p.on('pageerror',e=>{console.log(e);errors.push(e.message)});p.on('console',m=>{if(m.type()==='error')console.log(m.text())});p.setDefaultTimeout(4200);
 const base='http://127.0.0.1:'+(process.argv[3]||8055);
-await p.goto(base+'/?zone=B&step=2');await p.click('#pinA');await p.waitForSelector('#ctrl4');
+await p.goto(base+'/?zone=B&step=2');await p.click('#pinA');await p.click('#enterZone');await p.waitForSelector('#ctrl4');
 const snap=async w=>{await p.setViewportSize({width:w,height:w===1366?768:900});await p.waitForTimeout(300);console.log(w,await p.evaluate(()=>[document.body.scrollWidth,document.body.scrollHeight]));assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));await p.screenshot({path:process.argv[4]+'/A'+w+'.png',fullPage:true})};
 await snap(1440);assert(!/教学仿真|教学模拟/.test(await p.innerText('body')));
 await p.selectOption('#period','7');await p.waitForFunction(()=>document.querySelector('#source').textContent.includes('2023-09-07'));
