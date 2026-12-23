@@ -149,7 +149,7 @@ window.updateHome=({zones,bad,z,n,r,sum,status,pct,quality,headline,advice,url,t
  $('valves').innerHTML=`<div class="dial" style="--open:${open*120}deg;--locked:${locked*120}deg"><b>${open}<small> / 3</small></b></div>
    <div class="counts"><span>模拟开启<b>${open}</b></span><span>已关闭<b>${3-open-locked}</b></span><span>待核验<b>${locked}</b></span></div>`;
  const field=(key,label,value)=>`<div>${icon(key)}<span>${label}<b>${value}</b></span></div>`;
- $('metrics').innerHTML=field('temp','温度',r.temp==null?'缺测':r.temp+' °C')+field('growth','生长阶段',r.stage)+field('drop','启动阈值',pct(r.limit))+field('wave','读数质量',r.quality);
+ $('metrics').innerHTML=field('temp','温度',r.temp==null?'缺测':r.temp+' °C')+field('growth','生长阶段',stageLabel(z,r.stage))+field('drop','启动阈值',pct(r.limit))+field('wave','读数质量',r.quality);
  $('eventLink').href=url('/lab.html');
  const actions=zones.flatMap((x,i)=>x.rows.slice(0,n+1).filter(b=>b.action!=='保持').map(b=>({...b,key:keys[i]})))
    .sort((a,b)=>b.t-a.t).slice(0,3);

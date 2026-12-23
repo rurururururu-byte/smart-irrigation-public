@@ -77,7 +77,7 @@ function render(){
    xAxis:{type:'category',data:run.rows.map(b=>time(b.t)),axisLabel:{interval:71,hideOverlap:true}},
    yAxis:{type:'value',scale:true,splitNumber:3,splitLine:{lineStyle:{color:'#244047'}},axisLabel:{formatter:'{value}%'}},series});
  }else if(page==='decision'){
- $('details').innerHTML='<small>'+z+' 区 · '+time(r.t)+' · '+r.stage+' · '+status(r)+'</small><h3>'+headline+'</h3><p>'+advice+'</p>'+table(['判断环节','当前证据','规则'],[['安全检查',quality(r),'异常优先处理，回执未知时锁定'],['启动条件',pct(r.v)+' / 启动线 '+pct(r.limit),'连续 3 次严格低于启动线'],['连续计数',r.count+' 次','每 10 分钟采样一次'],['停止条件',r.reason,'达到 28% 或满 '+(p==='短脉冲'?10:20)+' 分钟，异常保护优先']])+'<p>建议来自当前仿真记录。历史预测仅供巡检，不参与阀门控制。</p>';
+ $('details').innerHTML='<small>'+z+' 区 · '+time(r.t)+' · '+stageLabel(z,r.stage)+' · '+status(r)+'</small><h3>'+headline+'</h3><p>'+advice+'</p>'+table(['判断环节','当前证据','规则'],[['安全检查',quality(r),'异常优先处理，回执未知时锁定'],['启动条件',pct(r.v)+' / 启动线 '+pct(r.limit),'连续 3 次严格低于启动线'],['连续计数',r.count+' 次','每 10 分钟采样一次'],['停止条件',r.reason,'达到 28% 或满 '+(p==='短脉冲'?10:20)+' 分钟，异常保护优先']])+'<p>建议来自当前仿真记录。历史预测仅供巡检，不参与阀门控制。</p>';
  $('compare').innerHTML=table(['策略','确认量','低于 18%','回执未知','期末墒情'],[...$('policy').options].map(o=>{const x=get(f,z,o.value);return [o.value+(o.value===p?' · 当前':''),x.litres+' L',x.deficit_min+' 分钟',x.unknown+' 次',x.end_pct+'%']}));
  }else{
  $('clock').textContent=time(r.t)+' · '+quality(r);

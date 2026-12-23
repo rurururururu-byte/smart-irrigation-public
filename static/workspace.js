@@ -1,5 +1,7 @@
 // History and simulation share only the zone label. Observations and simulated values stay separate.
 (() => {
+  // Use crop-specific display names without changing the replay's strategy keys.
+  window.stageLabel = (zone, stage) => zone==='C' && stage==='膨果' ? '块茎膨大' : stage;
   const pages = [
     ['/', '综合驾驶舱', '三区总览'],
     ['/decision.html', '智能决策建议', '规则解释 · 不执行控制'],

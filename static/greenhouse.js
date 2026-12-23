@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
 const devices=['通风风机','水帘风机','遮阳帘','补光灯','滴灌系统'];
-const positions=[[18,42],[84,49],[70,23],[42,38],[52,80]];
+
 const time=n=>[Math.floor(n/6),n%6*10].map(v=>String(v).padStart(2,'0')).join(':');
 const pct=v=>v==null?'缺测':(100*v).toFixed(2)+'%';
 const row=(a,b)=>`<div class="row"><small>${a}</small><b>${b}</b></div>`;
@@ -10,7 +10,30 @@ const nav=document.querySelector('.ag-work');
 nav.querySelector('.ag-brand').innerHTML='<b>智慧农业监测中心</b>';
 nav.querySelector('.ag-links a').setAttribute('aria-current','page');
 const zone=farmZone;
-const crop={A:'番茄',B:'甜椒',C:'马铃薯'}[zone];
+const houses={
+ A:{crop:'番茄',scene:'番茄栽培区',positions:[[18,42],[84,49],[70,23],[42,38],[52,80]],
+    checks:['检查幼苗叶色与滴头出水。','检查花序、通风与授粉情况。','观察果实着色，记录裂果情况。']},
+ B:{crop:'甜椒',scene:'甜椒高架栽培区',positions:[[91,39],[17,40],[28,22],[51,23],[63,84]],
+    checks:['检查幼苗叶色与种植槽供水。','查看花朵与坐果情况，检查遮阳帘。','观察甜椒转色与果面日灼，检查支架。']},
+ C:{crop:'马铃薯',scene:'马铃薯垄作区',positions:[[24,42],[88,42],[70,20],[40,19],[55,80]],
+    checks:['检查垄面出苗是否均匀。','观察叶面斑点，检查垄间积水。','检查垄土覆盖与滴灌均匀性。']}
+};
+const {crop,scene,positions,checks}=houses[zone];
+document.body.dataset.zone=zone;
+$('sceneName').textContent=scene;
+$('picture').style.setProperty('--house-photo','url("/house-'+zone.toLowerCase()+'.jpg")');
+$('picture').setAttribute('role','group');
+$('picture').setAttribute('aria-label',scene+'设备');
+const mobile=matchMedia('(max-width:660px)');
+function locatePins(){
+ const narrow={A:[[16,47],[84,52],[68,27],[40,27],[50,82]],B:[[85,49],[15,50],[27,23],[57,24],[61,85]],C:[[17,51],[85,51],[70,24],[38,24],[53,81]]};
+ const layout=mobile.matches?narrow[zone]:positions;
+ layout.forEach(([x,y],i)=>{
+  const pin=$('device'+i);
+  pin.style.left=x+'%';
+  pin.style.top='max('+(mobile.matches?'47px':'36px')+', calc('+y+'% - '+(mobile.matches?9:17)+'px))';
+ });
+}
 document.title=zone+' 区'+crop+'温室 · 智慧农业';
 document.querySelector('h1').innerHTML='智慧温室 '+zone+' 区 <span>'+crop+'种植环境调控</span>';
 $('leaf').search=document.querySelector('footer a').search='?zone='+zone;
@@ -43,12 +66,13 @@ function change(k,value){
 function stop(){clearInterval(timer);timer=null;$('play').textContent='播放'}
 function focus(k){
  selected=k;
+ devices.forEach((_,i)=>$('device'+i).setAttribute('aria-pressed',i===k));
  document.querySelectorAll('.device').forEach((d,i)=>d.classList.toggle('selected',i===k));
  $('tip').textContent=devices[k]+' · '+['提高风速可降低温度和湿度。','水帘降温同时增加湿度。','展开遮阳帘可减少入射光照。','提高亮度可增加温室光照。','暂停只作用于本页，恢复自动后仍需满足原策略与保护条件。'][k];
 }
 devices.forEach((name,k)=>{
  const pin=document.createElement('button');
- pin.className='tagPin';pin.id='device'+k;pin.style.left=positions[k][0]+'%';pin.style.top=positions[k][1]+'%';
+ pin.className='tagPin';pin.id='device'+k;pin.setAttribute('aria-pressed','false');
  pin.onclick=()=>{stop();focus(k);$('ctrl'+k).focus({preventScroll:true});$('box'+k).scrollIntoView({block:'nearest'})};
  $('pins').append(pin);
  const d=document.createElement('div');d.className='device';d.id='box'+k;
@@ -60,6 +84,8 @@ devices.forEach((name,k)=>{
  if(k<4)control.oninput=()=>{stop();focus(k);change(k,+control.value)};
  else control.onclick=()=>{stop();focus(k);change(4,actionAt(4,step())===0?null:0)};
 });
+locatePins();
+mobile.addEventListener('change',locatePins);
 const historyCache=new Map();
 async function historical(){
  const days=+$('period').value;
@@ -127,13 +153,21 @@ function render(){
  $('alarm').innerHTML=issue?`<b class="amber">${time(n)} · ${r.locked?'回执待核验':r.reason}</b><p>${r.locked?'保持锁定，核验流量与阀位。':r.fault==='重复回执'?'已忽略重复回执。':'检查设备和读数，恢复后重新评估。'}</p><button id="ack">${seen.has(key)?'已阅 · 保护状态不变':'标记已阅'}</button>`:
  '<b class="mint">当前无异常</b><p>最近采样 '+time(n)+'　·　每 10 分钟一次</p><button id="demo">查看漂移案例 →</button>';
  if(issue)$('ack').onclick=()=>{stop();seen.add(key);render()};
- else if(zone!=='A')$('demo').replaceWith(Object.assign(document.createElement('small'),{textContent:'漂移案例位于 A 区'}));
+ else if(zone!=='A'){
+  const next=run.rows.find(b=>b.t>r.t&&b.action!=='保持');
+  if(next){
+   $('demo').textContent='下一次'+next.action+' · '+time(next.t/10)+' →';
+   $('demo').onclick=()=>{stop();$('step').value=next.t/10;render()};
+  }else $('demo').replaceWith(Object.assign(document.createElement('small'),{textContent:'本轮暂无后续阀门动作'}));
+ }
  else $('demo').onclick=()=>{$('fault').value='漂移';$('step').value=4;switchRun()};
  const paused=actionAt(4,n)===0;
  $('advice').innerHTML=`<h3 class="${unsafe(r)?'amber':'mint'}">${unsafe(r)?'暂停灌溉，等待核验':paused?'本页已暂停滴灌':s.active?'滴灌运行中':'当前未灌溉'}</h3><p>原策略 · ${r.reason}</p>`+
  row('启动阈值',pct(r.limit))+row('连续低墒',r.count+' 次')+row('全日回放确认量',run.litres+' L')+'<p>调节设备不改写原回放的土壤读数与水量。</p>';
- $('crop').innerHTML=row('温室作物',crop+' · '+r.stage);
- $('stages').innerHTML=['苗期','开花','膨果'].map(v=>'<span class="'+(r.stage===v?'active':'')+'">'+v+'</span>').join('');
+ $('crop').innerHTML=row('温室作物',crop+' · '+stageLabel(zone,r.stage));
+ const stages=['苗期','开花','膨果'];
+ $('inspection').textContent=checks[stages.indexOf(r.stage)];
+ $('stages').innerHTML=stages.map(v=>'<span class="'+(r.stage===v?'active':'')+'">'+stageLabel(zone,v)+'</span>').join('');
  const log=run.rows.slice(0,n+1).flatMap((b,i)=>b.action!=='保持'||unsafe(b)?[{n:i,msg:'策略 · '+b.action+' / '+b.reason}]:[])
  .concat(commands.filter(c=>c.n<=n).map(c=>({n:c.n,msg:devices[c.k]+' · '+(c.value==null?'恢复自动':c.k===4?'暂停':c.value+'%')})));
  log.unshift({n:0,msg:'开始回放 · '+$('policy').value+'策略 / '+fault});

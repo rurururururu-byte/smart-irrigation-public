@@ -2,7 +2,7 @@
 <style>
 body{margin:0 auto;padding:3% 5%;max-width:1080px;background:#f3f6ef;color:#183f35;font:16px/1.6 system-ui}a{color:#166455}nav,header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}section{background:white;border:1px solid #dae4dd;border-radius:18px;padding:20px;margin:18px 0}select,button{border:1px solid #bfd4ca;border-radius:9px;padding:9px;color:inherit;background:white;font:inherit}button{background:#145747;color:white;cursor:pointer}#plot{height:300px}input{width:100%;accent-color:#146955}p,small{color:#506b63}table{width:100%;text-align:right;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #e6eee8;white-space:nowrap}td:first-child,th:first-child{text-align:left}section{overflow:auto}#event{padding:14px;background:#e7f3e9;border-radius:10px}h1{margin-bottom:0}h2{font-size:19px;margin:0 0 10px}h3{margin:10px 0}#status{color:#97450e}
 </style>
-<body><link rel="stylesheet" href="/workspace.css"><script src="/workspace.js"></script><header><a href="/compare.csv" download>下载全部对照结果 CSV ↓</a></header>
+<body><link rel="stylesheet" href="/workspace.css"><script src="/workspace.js?v=crops1"></script><header><a href="/compare.csv" download>下载全部对照结果 CSV ↓</a></header>
 <h1>灌溉实验室</h1><p>离线仿真 · 24 小时压缩演示 · 每 10 分钟一步。生长阶段每 8 小时切换，仅用于测试策略。</p>
 <nav><label>区域 <select id="zone"><option>A</option><option>B</option><option>C</option></select></label>
 <label>策略 <select id="policy"><option>固定</option><option>分区阶段</option><option>短脉冲</option></select></label>
@@ -23,7 +23,7 @@ function frame(){
  document.querySelectorAll('.ag-links a').forEach(a=>{if(['/','/decision.html','/alerts.html'].includes(a.pathname))a.search=q});
  el('drift').hidden=el('fault').value!=='漂移';
  el('offset').textContent='参考 '+(r.reference*100).toFixed(2)+'%　偏差 '+offset(r.delta)+' 个百分点　'+r.quality;
- el('event').textContent=[time(r.t),r.stage,r.quality,r.action,'启动线 '+(100*r.limit).toFixed(1)+'%','测值 '+(r.v===null?'缺测':(r.v*100).toFixed(2)+'%'),'连续低墒 '+r.count+' 次',r.locked?'锁定待查':r.active?'阀门开启':'阀门关闭',r.reason].join('　');
+ el('event').textContent=[time(r.t),stageLabel(farmZone,r.stage),r.quality,r.action,'启动线 '+(100*r.limit).toFixed(1)+'%','测值 '+(r.v===null?'缺测':(r.v*100).toFixed(2)+'%'),'连续低墒 '+r.count+' 次',r.locked?'锁定待查':r.active?'阀门开启':'阀门关闭',r.reason].join('　');
  el('trace').querySelectorAll('tr').forEach(tr=>tr.classList.toggle('focus',+tr.dataset.step===n));
  el('status').textContent=r.fault==='正常'?'':'注入事件 · '+r.fault;
  chart.setOption({series:[{markLine:{symbol:'none',label:{show:false},data:[{xAxis:n}]}}]});
